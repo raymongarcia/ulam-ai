@@ -1,17 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import {
-  ChefHat,
-  Clock3,
-  Copy,
-  DollarSign,
-  Heart,
-  Printer,
-  Search,
-  Sparkles,
-  Wallet,
-} from "lucide-react";
+import { ChefHat, Copy, Heart, Printer, Search, Wallet } from "lucide-react";
 
 type IngredientCategory =
   | "Meat"
@@ -512,192 +502,187 @@ export default function Home() {
   const totalSelected = selectedIngredientIds.length;
 
   return (
-    <main className="min-h-screen bg-[radial-gradient(circle_at_top,_#fff7ed,_#fff_40%,_#f8fafc_100%)] text-slate-900">
-      <div className="mx-auto max-w-7xl px-4 py-8 md:px-8">
-        <header className="mb-8 flex flex-col gap-4 rounded-[28px] border border-amber-200 bg-white/80 p-6 shadow-[0_20px_60px_rgba(15,23,42,0.08)] backdrop-blur md:flex-row md:items-center md:justify-between">
-          <div className="flex items-center gap-4">
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-500/15 text-amber-700">
-              <ChefHat className="h-7 w-7" />
+    <div className="app">
+      <header className="topbar">
+        <div className="container topbar__inner">
+          <div className="brand">
+            <ChefHat className="brand__icon" aria-hidden="true" />
+            <div>
+              <h1 className="wordmark">Anong Ulam?</h1>
+              <p className="tagline">Filipino meal planner</p>
+            </div>
+          </div>
+          <dl className="tallies" role="status" aria-live="polite">
+            <div>
+              <dt>Ingredients selected</dt>
+              <dd>{totalSelected}</dd>
             </div>
             <div>
-              <p className="text-xs font-medium uppercase tracking-[0.24em] text-amber-700">Filipino meal planner</p>
-              <h1 className="text-3xl font-semibold text-slate-900">Anong Ulam?</h1>
+              <dt>Budget</dt>
+              <dd>₱{budget}</dd>
             </div>
-          </div>
-          <div className="flex flex-wrap gap-2 text-sm text-slate-700">
-            <span className="rounded-full bg-emerald-50 px-3 py-1.5 text-emerald-700">{totalSelected} ingredients selected</span>
-            <span className="rounded-full bg-sky-50 px-3 py-1.5 text-sky-700">₱{budget} budget</span>
-            <span className="rounded-full bg-violet-50 px-3 py-1.5 text-violet-700">{servings} servings</span>
-          </div>
-        </header>
+            <div>
+              <dt>Servings</dt>
+              <dd>{servings}</dd>
+            </div>
+          </dl>
+        </div>
+      </header>
 
-        <section className="grid gap-6 xl:grid-cols-[1.2fr_0.9fr]">
-          <div className="space-y-6">
-            <div className="rounded-[28px] border border-slate-200 bg-white p-5 shadow-sm">
-              <div className="mb-4 flex items-center justify-between">
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Ingredient selection</p>
-                  <h2 className="mt-1 text-xl font-semibold">What&apos;s in your kitchen?</h2>
-                </div>
+      <main className="container">
+        <div className="workbench">
+          <div className="stack">
+            <section className="block" aria-labelledby="kitchen-head">
+              <div className="block__head">
+                <h2 id="kitchen-head">What&apos;s in your kitchen?</h2>
                 <button
                   type="button"
                   onClick={() => setSelectedIngredientIds([])}
-                  className="rounded-full border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-600 transition hover:border-slate-500 hover:text-slate-900"
+                  className="btn btn--frame"
                 >
                   Clear all
                 </button>
               </div>
 
-              <label className="relative mb-4 block">
-                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <label className="search">
+                <span className="visually-hidden">Search ingredients</span>
+                <Search aria-hidden="true" />
                 <input
+                  type="search"
                   value={searchTerm}
                   onChange={(event) => setSearchTerm(event.target.value)}
                   placeholder="Search ingredients"
-                  className="w-full rounded-2xl border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-3 text-sm outline-none transition focus:border-amber-400 focus:bg-white"
+                  className="input"
                 />
               </label>
 
-              <div className="space-y-5">
-                {(["Meat", "Seafood", "Vegetables", "Other Ingredients"] as IngredientCategory[]).map((category) => {
-                  const categoryItems = filteredIngredients.filter((ingredient) => ingredient.category === category);
-                  if (categoryItems.length === 0) return null;
+              {(["Meat", "Seafood", "Vegetables", "Other Ingredients"] as IngredientCategory[]).map((category) => {
+                const categoryItems = filteredIngredients.filter((ingredient) => ingredient.category === category);
+                if (categoryItems.length === 0) return null;
 
-                  return (
-                    <div key={category} className="space-y-3">
-                      <div className="flex items-center justify-between gap-3">
-                        <h3 className="text-sm font-semibold uppercase tracking-[0.12em] text-slate-500">{category}</h3>
-                        <div className="flex items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={() => handleSelectCategory(category, "all")}
-                            className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-200"
-                          >
-                            Select all
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleSelectCategory(category, "clear")}
-                            className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-200"
-                          >
-                            Clear
-                          </button>
-                        </div>
-                      </div>
-
-                      <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
-                        {categoryItems.map((ingredient) => {
-                          const isSelected = selectedIngredientIds.includes(ingredient.id);
-                          const stock = inventory[ingredient.id] ?? 0;
-
-                          return (
-                            <div
-                              key={ingredient.id}
-                              className={`rounded-2xl border p-3 transition ${
-                                isSelected
-                                  ? "border-amber-400 bg-amber-50 shadow-sm"
-                                  : "border-slate-200 bg-slate-50 hover:border-slate-300"
-                              }`}
-                            >
-                              <div className="flex items-start justify-between gap-2">
-                                <button
-                                  type="button"
-                                  onClick={() => toggleIngredient(ingredient.id)}
-                                  className="flex-1 text-left"
-                                >
-                                  <div className="flex items-center justify-between gap-2">
-                                    <span className="text-sm font-medium text-slate-800">{ingredient.name}</span>
-                                    {isSelected && (
-                                      <span className="rounded-full bg-amber-500 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">
-                                        Selected
-                                      </span>
-                                    )}
-                                  </div>
-                                  <p className="mt-1 text-[11px] text-slate-500">≈ ₱{ingredient.estimatedPrice}/{ingredient.unit}</p>
-                                </button>
-                              </div>
-                              <div className="mt-3 flex items-center gap-2">
-                                <label className="text-[11px] font-medium uppercase tracking-[0.15em] text-slate-500">Have</label>
-                                <input
-                                  type="number"
-                                  min={0}
-                                  value={stock}
-                                  onChange={(event) =>
-                                    setInventory((current) => ({
-                                      ...current,
-                                      [ingredient.id]: Number.parseInt(event.target.value, 10) || 0,
-                                    }))
-                                  }
-                                  className="w-16 rounded-lg border border-slate-200 bg-white px-2 py-1 text-sm outline-none focus:border-amber-400"
-                                />
-                              </div>
-                            </div>
-                          );
-                        })}
+                return (
+                  <div key={category} className="category">
+                    <div className="category__head">
+                      <h3>{category}</h3>
+                      <div className="category__actions">
+                        <button
+                          type="button"
+                          onClick={() => handleSelectCategory(category, "all")}
+                          className="link-btn"
+                        >
+                          Select all
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleSelectCategory(category, "clear")}
+                          className="link-btn"
+                        >
+                          Clear
+                        </button>
                       </div>
                     </div>
-                  );
-                })}
-              </div>
 
-              <div className="mt-5 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-4">
-                <div className="flex flex-col gap-3 md:flex-row md:items-end">
-                  <div className="flex-1">
-                    <label className="mb-1 block text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
-                      Custom ingredient
-                    </label>
-                    <input
-                      value={customIngredientName}
-                      onChange={(event) => setCustomIngredientName(event.target.value)}
-                      placeholder="Add your own ingredient"
-                      className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-amber-400"
-                    />
+                    <div className="ing-grid">
+                      {categoryItems.map((ingredient) => {
+                        const isSelected = selectedIngredientIds.includes(ingredient.id);
+                        const stock = inventory[ingredient.id] ?? 0;
+
+                        return (
+                          <div
+                            key={ingredient.id}
+                            className={`ing${isSelected ? " is-selected" : ""}`}
+                          >
+                            <button
+                              type="button"
+                              onClick={() => toggleIngredient(ingredient.id)}
+                              aria-pressed={isSelected}
+                              className="ing__toggle"
+                            >
+                              <span className="ing__row">
+                                <span className="ing__name">{ingredient.name}</span>
+                                {isSelected && <span className="ing__mark">Selected</span>}
+                              </span>
+                              <span className="ing__price">≈ ₱{ingredient.estimatedPrice}/{ingredient.unit}</span>
+                            </button>
+                            <div className="ing__have">
+                              <label htmlFor={`have-${ingredient.id}`}>Have</label>
+                              <input
+                                id={`have-${ingredient.id}`}
+                                type="number"
+                                min={0}
+                                value={stock}
+                                onChange={(event) =>
+                                  setInventory((current) => ({
+                                    ...current,
+                                    [ingredient.id]: Number.parseInt(event.target.value, 10) || 0,
+                                  }))
+                                }
+                                className="input input--narrow"
+                              />
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
                   </div>
-                  <div className="min-w-[180px]">
-                    <label className="mb-1 block text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
-                      Category
-                    </label>
-                    <select
-                      value={customIngredientCategory}
-                      onChange={(event) =>
-                        setCustomIngredientCategory(event.target.value as IngredientCategory)
-                      }
-                      className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-amber-400"
-                    >
-                      {(["Meat", "Seafood", "Vegetables", "Other Ingredients"] as IngredientCategory[]).map((category) => (
-                        <option key={category} value={category}>
-                          {category}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={addCustomIngredient}
-                    className="rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-slate-700"
+                );
+              })}
+
+              <div className="well">
+                <div className="field">
+                  <label htmlFor="custom-ingredient" className="field__label">
+                    Custom ingredient
+                  </label>
+                  <input
+                    id="custom-ingredient"
+                    value={customIngredientName}
+                    onChange={(event) => setCustomIngredientName(event.target.value)}
+                    placeholder="Add your own ingredient"
+                    className="input"
+                  />
+                </div>
+                <div className="field">
+                  <label htmlFor="custom-category" className="field__label">
+                    Category
+                  </label>
+                  <select
+                    id="custom-category"
+                    value={customIngredientCategory}
+                    onChange={(event) =>
+                      setCustomIngredientCategory(event.target.value as IngredientCategory)
+                    }
+                    className="input"
                   >
-                    Add item
-                  </button>
+                    {(["Meat", "Seafood", "Vegetables", "Other Ingredients"] as IngredientCategory[]).map((category) => (
+                      <option key={category} value={category}>
+                        {category}
+                      </option>
+                    ))}
+                  </select>
                 </div>
+                <button
+                  type="button"
+                  onClick={addCustomIngredient}
+                  className="btn btn--frame"
+                >
+                  Add item
+                </button>
               </div>
-            </div>
+            </section>
 
-            <div className="rounded-[28px] border border-slate-200 bg-white p-5 shadow-sm">
-              <div className="mb-4 flex items-center justify-between">
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Budget configuration</p>
-                  <h2 className="mt-1 text-xl font-semibold">Plan your meal</h2>
-                </div>
-                <div className="flex items-center gap-2 rounded-full bg-amber-50 px-3 py-1.5 text-sm font-medium text-amber-700">
-                  <Wallet className="h-4 w-4" />
+            <section className="block" aria-labelledby="plan-head">
+              <div className="block__head">
+                <h2 id="plan-head">Plan your meal</h2>
+                <p className="budget-figure">
+                  <Wallet aria-hidden="true" />
                   ₱{activeBudget || 0}
-                </div>
+                </p>
               </div>
 
-              <div className="grid gap-4 md:grid-cols-2">
-                <div className="space-y-3">
-                  <label className="block text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Available budget</label>
-                  <div className="flex flex-wrap gap-2">
+              <div className="plan-grid">
+                <fieldset className="group span-2">
+                  <legend>Available budget</legend>
+                  <div className="seg">
                     {budgetOptions.map((option) => (
                       <button
                         key={option}
@@ -706,17 +691,13 @@ export default function Home() {
                           setBudget(option);
                           setCustomBudget("");
                         }}
-                        className={`rounded-full px-3 py-1.5 text-sm font-medium transition ${
-                          budget === option && customBudget === ""
-                            ? "bg-amber-500 text-white shadow-sm"
-                            : "bg-slate-100 text-slate-700 hover:bg-slate-200"
-                        }`}
+                        aria-pressed={budget === option && customBudget === ""}
                       >
                         ₱{option}
                       </button>
                     ))}
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="budget-custom">
                     <input
                       type="number"
                       min={0}
@@ -727,29 +708,32 @@ export default function Home() {
                         if (!Number.isNaN(value)) setBudget(value);
                       }}
                       placeholder="Custom budget"
-                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm outline-none focus:border-amber-400"
+                      aria-label="Custom budget"
+                      className="input"
                     />
                   </div>
-                </div>
+                </fieldset>
 
-                <div className="space-y-3">
-                  <label className="block text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Servings</label>
+                <div className="field">
+                  <label htmlFor="servings" className="field__label">Servings</label>
                   <input
+                    id="servings"
                     type="number"
                     min={1}
                     max={10}
                     value={servings}
                     onChange={(event) => setServings(Number.parseInt(event.target.value, 10) || 1)}
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm outline-none focus:border-amber-400"
+                    className="input"
                   />
                 </div>
 
-                <div className="space-y-3">
-                  <label className="block text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Meal</label>
+                <div className="field">
+                  <label htmlFor="meal" className="field__label">Meal</label>
                   <select
+                    id="meal"
                     value={meal}
                     onChange={(event) => setMeal(event.target.value as MealType)}
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm outline-none focus:border-amber-400"
+                    className="input"
                   >
                     {mealOptions.map((option) => (
                       <option key={option} value={option}>
@@ -759,133 +743,109 @@ export default function Home() {
                   </select>
                 </div>
 
-                <div className="space-y-3">
-                  <label className="block text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Max cooking time</label>
+                <div className="field">
+                  <label htmlFor="max-time" className="field__label">Max cooking time</label>
                   <input
+                    id="max-time"
                     type="number"
                     min={15}
                     max={120}
                     value={prepTimeLimit}
                     onChange={(event) => setPrepTimeLimit(Number.parseInt(event.target.value, 10) || 30)}
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm outline-none focus:border-amber-400"
+                    className="input"
                   />
                 </div>
 
-                <div className="md:col-span-2">
-                  <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
-                    Cooking difficulty
-                  </label>
-                  <div className="flex flex-wrap gap-2">
+                <fieldset className="group span-2">
+                  <legend>Cooking difficulty</legend>
+                  <div className="seg">
                     {difficultyOptions.map((option) => (
                       <button
                         key={option}
                         type="button"
                         onClick={() => setDifficulty(option)}
-                        className={`rounded-full px-3 py-1.5 text-sm font-medium transition ${
-                          difficulty === option
-                            ? "bg-violet-600 text-white shadow-sm"
-                            : "bg-violet-50 text-violet-700 hover:bg-violet-100"
-                        }`}
+                        aria-pressed={difficulty === option}
                       >
                         {option}
                       </button>
                     ))}
                   </div>
-                </div>
+                </fieldset>
               </div>
-            </div>
+            </section>
           </div>
 
-          <aside className="space-y-6">
-            <div className="rounded-[28px] border border-slate-200 bg-slate-900 p-5 text-slate-50 shadow-[0_20px_50px_rgba(15,23,42,0.18)]">
-              <div className="mb-4 flex items-center justify-between">
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-300">Recommendation engine</p>
-                  <h2 className="mt-1 text-xl font-semibold">Best picks for you</h2>
-                </div>
-                <Sparkles className="h-5 w-5 text-amber-300" />
-              </div>
+          <aside className="side">
+            <section className="board" aria-labelledby="picks-head">
+              <h2 id="picks-head">Best picks for you</h2>
 
-              <div className="mb-4 flex items-center justify-between gap-3 rounded-2xl border border-slate-700 bg-slate-800/60 p-3">
+              <dl className="board__lead">
                 <div>
-                  <p className="text-[11px] uppercase tracking-[0.15em] text-slate-400">Current match</p>
-                  <p className="text-lg font-semibold text-white">{recommendationResults[0]?.matchPercentage ?? 0}%</p>
+                  <dt>Current match</dt>
+                  <dd className="match-figure">{recommendationResults[0]?.matchPercentage ?? 0}%</dd>
                 </div>
                 <div>
-                  <p className="text-[11px] uppercase tracking-[0.15em] text-slate-400">Budget fit</p>
-                  <p className="text-lg font-semibold text-emerald-300">
+                  <dt>Budget fit</dt>
+                  <dd className="board__fit">
                     {recommendationResults.some((item) => item.fitsBudget) ? "Within budget" : "Tight on budget"}
-                  </p>
+                  </dd>
                 </div>
-              </div>
+              </dl>
 
-              <div className="space-y-3">
+              <ol className="picks">
                 {recommendationResults.slice(0, 4).map((recipe, index) => (
-                  <button
-                    key={recipe.id}
-                    type="button"
-                    onClick={() => handleRecipeSelect(recipe.id)}
-                    className={`w-full rounded-2xl border p-3 text-left transition ${
-                      selectedRecipe.id === recipe.id
-                        ? "border-amber-400 bg-slate-800"
-                        : "border-slate-700 bg-slate-800/40 hover:border-slate-500"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-3">
-                      <div>
-                        <p className="text-sm font-semibold text-white">{index === 0 ? "Best Budget Choice" : recipe.name}</p>
-                        <p className="mt-1 text-xs text-slate-300">
-                          {recipe.matchPercentage}% ingredient match · ₱{recipe.estimatedTotalCost}
-                        </p>
-                      </div>
-                      <span className="rounded-full bg-amber-500/15 px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-amber-200">
-                        {index === 0 ? "Top pick" : recipe.meal}
+                  <li key={recipe.id}>
+                    <button
+                      type="button"
+                      onClick={() => handleRecipeSelect(recipe.id)}
+                      aria-current={selectedRecipe.id === recipe.id ? "true" : undefined}
+                      className={`pick${selectedRecipe.id === recipe.id ? " is-active" : ""}`}
+                    >
+                      <span className="pick__name">
+                        {index === 0 ? "Best Budget Choice" : recipe.name}
+                        <span className="pick__tag">{index === 0 ? "Top pick" : recipe.meal}</span>
                       </span>
-                    </div>
-                  </button>
+                      <span className="pick__match">{recipe.matchPercentage}% ingredient match</span>
+                      <span className="pick__cost">₱{recipe.estimatedTotalCost}</span>
+                    </button>
+                  </li>
                 ))}
-              </div>
-            </div>
+              </ol>
+            </section>
 
-            <div className="rounded-[28px] border border-slate-200 bg-white p-5 shadow-sm">
-              <div className="flex items-center justify-between gap-3">
+            <section className="block" aria-labelledby="saved-head">
+              <div className="block__head">
+                <h2 id="saved-head">Favorites &amp; history</h2>
+                <Heart className="head-icon" aria-hidden="true" />
+              </div>
+              <dl className="saved">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Saved preferences</p>
-                  <h2 className="mt-1 text-xl font-semibold">Favorites & history</h2>
-                </div>
-                <Heart className="h-5 w-5 text-rose-500" />
-              </div>
-
-              <div className="mt-4 space-y-3 text-sm text-slate-700">
-                <div className="rounded-2xl bg-rose-50 p-3">
-                  <p className="text-[11px] uppercase tracking-[0.15em] text-rose-500">Favorites</p>
-                  <p className="mt-2 font-medium text-slate-800">
+                  <dt>Favorites</dt>
+                  <dd>
                     {favorites.length > 0 ? favorites.map((id) => recipes.find((recipe) => recipe.id === id)?.name || "").filter(Boolean).join(", ") : "No favorites saved yet"}
-                  </p>
+                  </dd>
                 </div>
-                <div className="rounded-2xl bg-sky-50 p-3">
-                  <p className="text-[11px] uppercase tracking-[0.15em] text-sky-500">Cooking history</p>
-                  <p className="mt-2 font-medium text-slate-800">
+                <div>
+                  <dt>Cooking history</dt>
+                  <dd>
                     {cookingHistory.length > 0 ? cookingHistory.map((id) => recipes.find((recipe) => recipe.id === id)?.name || "").filter(Boolean).join(", ") : "No recent dishes yet"}
-                  </p>
+                  </dd>
                 </div>
-              </div>
-            </div>
+              </dl>
+            </section>
           </aside>
-        </section>
+        </div>
 
-        <section className="mt-8 rounded-[28px] border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="mb-5 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Recommendation board</p>
-              <h2 className="mt-1 text-2xl font-semibold">Top ulam suggestions</h2>
-            </div>
-            <div className="flex items-center gap-2">
-              <label className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Sort by</label>
+        <section className="block block--page block--lots" aria-labelledby="board-head">
+          <div className="block__head">
+            <h2 id="board-head">Top ulam suggestions</h2>
+            <div className="sort">
+              <label htmlFor="sort-mode" className="field__label">Sort by</label>
               <select
+                id="sort-mode"
                 value={sortMode}
                 onChange={(event) => setSortMode(event.target.value as SortMode)}
-                className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm outline-none focus:border-amber-400"
+                className="input"
               >
                 {sortOptions.map((option) => (
                   <option key={option.value} value={option.value}>
@@ -896,7 +856,7 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="grid gap-4 lg:grid-cols-3">
+          <div className="lots">
             {recommendationResults.map((recipe, index) => {
               const isFavorite = favorites.includes(recipe.id);
               const totalTime = recipe.prepMinutes + recipe.cookMinutes;
@@ -910,70 +870,67 @@ export default function Home() {
               return (
                 <article
                   key={recipe.id}
-                  className={`overflow-hidden rounded-[26px] border bg-slate-50 ${
-                    selectedRecipe.id === recipe.id ? "border-amber-400 shadow-md" : "border-slate-200"
-                  }`}
+                  className={`lot${selectedRecipe.id === recipe.id ? " is-active" : ""}`}
                 >
-                  <div className="relative h-44 overflow-hidden">
-                    <img src={recipe.image} alt={recipe.name} className="h-full w-full object-cover" />
+                  <figure className="photo photo--lot" data-slot={`recipe-${recipe.id}`}>
+                    <img src={recipe.image} alt={recipe.name} width={900} height={675} loading="lazy" />
+                  </figure>
+                  <div className="lot__head">
+                    <div>
+                      <h3>{recipe.name}</h3>
+                      <p className="lot__desc">{recipe.description}</p>
+                    </div>
                     <button
                       type="button"
                       onClick={() => toggleFavorite(recipe.id)}
-                      className="absolute right-3 top-3 rounded-full bg-white/90 p-2 text-rose-500 shadow-sm transition hover:scale-105"
+                      aria-pressed={isFavorite}
+                      aria-label={`Favorite ${recipe.name}`}
+                      className="icon-btn"
                     >
-                      <Heart className={`h-4 w-4 ${isFavorite ? "fill-current" : ""}`} />
+                      <Heart aria-hidden="true" />
                     </button>
                   </div>
-                  <div className="p-4">
-                    <div className="mb-3 flex items-start justify-between gap-3">
-                      <div>
-                        <h3 className="text-xl font-semibold text-slate-900">{recipe.name}</h3>
-                        <p className="mt-1 text-sm text-slate-600">{recipe.description}</p>
-                      </div>
-                      <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-medium text-emerald-700">
-                        {recipe.matchPercentage}% match
-                      </span>
-                    </div>
 
-                    <div className="mb-4 flex flex-wrap gap-2">
+                  <p className="lot__match">{recipe.matchPercentage}% match</p>
+
+                  {badges.length > 0 && (
+                    <ul className="tags">
                       {badges.map((badge) => (
-                        <span key={badge} className="rounded-full bg-slate-200 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-slate-700">
-                          {badge}
-                        </span>
+                        <li key={badge}>{badge}</li>
                       ))}
-                    </div>
+                    </ul>
+                  )}
 
-                    <div className="grid grid-cols-2 gap-3 text-sm text-slate-700">
-                      <div className="rounded-xl bg-white p-2.5">
-                        <p className="text-[11px] uppercase tracking-[0.15em] text-slate-500">Cost</p>
-                        <p className="mt-1 font-semibold text-slate-900">₱{recipe.estimatedTotalCost}</p>
-                      </div>
-                      <div className="rounded-xl bg-white p-2.5">
-                        <p className="text-[11px] uppercase tracking-[0.15em] text-slate-500">Per serving</p>
-                        <p className="mt-1 font-semibold text-slate-900">₱{Math.round(recipe.estimatedTotalCost / recipe.servings)}</p>
-                      </div>
-                      <div className="rounded-xl bg-white p-2.5">
-                        <p className="text-[11px] uppercase tracking-[0.15em] text-slate-500">Prep</p>
-                        <p className="mt-1 font-semibold text-slate-900">{recipe.prepMinutes}m</p>
-                      </div>
-                      <div className="rounded-xl bg-white p-2.5">
-                        <p className="text-[11px] uppercase tracking-[0.15em] text-slate-500">Cook</p>
-                        <p className="mt-1 font-semibold text-slate-900">{recipe.cookMinutes}m</p>
-                      </div>
+                  <dl className="facts">
+                    <div>
+                      <dt>Cost</dt>
+                      <dd>₱{recipe.estimatedTotalCost}</dd>
                     </div>
+                    <div>
+                      <dt>Per serving</dt>
+                      <dd>₱{Math.round(recipe.estimatedTotalCost / recipe.servings)}</dd>
+                    </div>
+                    <div>
+                      <dt>Prep</dt>
+                      <dd>{recipe.prepMinutes}m</dd>
+                    </div>
+                    <div>
+                      <dt>Cook</dt>
+                      <dd>{recipe.cookMinutes}m</dd>
+                    </div>
+                  </dl>
 
-                    <div className="mt-4 flex items-center justify-between gap-3">
-                      <p className="text-sm text-slate-600">
-                        Need {recipe.missingIngredients.length} extra ingredients
-                      </p>
-                      <button
-                        type="button"
-                        onClick={() => handleRecipeSelect(recipe.id)}
-                        className="rounded-full bg-slate-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-slate-700"
-                      >
-                        View recipe
-                      </button>
-                    </div>
+                  <div className="lot__foot">
+                    <p className="lot__need">
+                      Need {recipe.missingIngredients.length} extra ingredients
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => handleRecipeSelect(recipe.id)}
+                      className="btn"
+                    >
+                      View recipe
+                    </button>
                   </div>
                 </article>
               );
@@ -981,200 +938,189 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="mt-8 grid gap-6 xl:grid-cols-[1.15fr_0.85fr]">
-          <div className="rounded-[28px] border border-slate-200 bg-white p-5 shadow-sm">
-            <div className="mb-5 flex items-center justify-between gap-4">
+        <section className="block block--page" aria-labelledby="recipe-head">
+          <div className="sheet">
+            <div className="sheet__main">
+              <div className="block__head">
+                <h2 id="recipe-head">{selectedRecipe.name}</h2>
+                <button
+                  type="button"
+                  onClick={() => handleRecipeSelect(selectedRecipe.id)}
+                  className="btn btn--frame"
+                >
+                  Save to history
+                </button>
+              </div>
+
+              <figure className="photo photo--sheet" data-slot={`sheet-${selectedRecipe.id}`}>
+                <img src={selectedRecipe.image} alt={selectedRecipe.name} width={900} height={506} />
+              </figure>
+
+              <dl className="facts facts--3">
+                <div>
+                  <dt>Servings</dt>
+                  <dd>{selectedRecipe.servings}</dd>
+                </div>
+                <div>
+                  <dt>Prep</dt>
+                  <dd>{selectedRecipe.prepMinutes} mins</dd>
+                </div>
+                <div>
+                  <dt>Cook</dt>
+                  <dd>{selectedRecipe.cookMinutes} mins</dd>
+                </div>
+              </dl>
+
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Recipe details</p>
-                <h2 className="mt-1 text-2xl font-semibold">{selectedRecipe.name}</h2>
-              </div>
-              <button
-                type="button"
-                onClick={() => handleRecipeSelect(selectedRecipe.id)}
-                className="rounded-full bg-amber-500 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-amber-600"
-              >
-                Save to history
-              </button>
-            </div>
-
-            <div className="overflow-hidden rounded-[24px] border border-slate-200 bg-slate-50">
-              <img src={selectedRecipe.image} alt={selectedRecipe.name} className="h-64 w-full object-cover" />
-            </div>
-
-            <div className="mt-5 grid gap-3 sm:grid-cols-3">
-              <div className="rounded-2xl bg-slate-50 p-3">
-                <p className="text-[11px] uppercase tracking-[0.15em] text-slate-500">Servings</p>
-                <p className="mt-1 font-semibold text-slate-900">{selectedRecipe.servings}</p>
-              </div>
-              <div className="rounded-2xl bg-slate-50 p-3">
-                <p className="text-[11px] uppercase tracking-[0.15em] text-slate-500">Prep</p>
-                <p className="mt-1 font-semibold text-slate-900">{selectedRecipe.prepMinutes} mins</p>
-              </div>
-              <div className="rounded-2xl bg-slate-50 p-3">
-                <p className="text-[11px] uppercase tracking-[0.15em] text-slate-500">Cook</p>
-                <p className="mt-1 font-semibold text-slate-900">{selectedRecipe.cookMinutes} mins</p>
-              </div>
-            </div>
-
-            <div className="mt-5 rounded-2xl border border-slate-200 bg-slate-50 p-4">
-              <p className="text-sm font-medium text-slate-700">Ingredient breakdown</p>
-              <div className="mt-3 overflow-x-auto">
-                <table className="min-w-full text-left text-sm text-slate-700">
-                  <thead>
-                    <tr className="border-b border-slate-200 text-[11px] uppercase tracking-[0.14em] text-slate-500">
-                      <th className="py-2 pr-4">Ingredient</th>
-                      <th className="py-2 pr-4">Qty</th>
-                      <th className="py-2 pr-4">Unit</th>
-                      <th className="py-2 pr-4">Status</th>
-                      <th className="py-2 pr-4">Price</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {selectedRecipe.ingredients.map((item) => {
-                      const ingredient = ingredientMap[item.ingredientId];
-                      const alreadyOwned = (inventory[item.ingredientId] ?? 0) >= item.quantity;
-                      return (
-                        <tr key={`${selectedRecipe.id}-${item.ingredientId}`} className="border-b border-slate-100 last:border-none">
-                          <td className="py-2 pr-4 font-medium text-slate-800">{ingredient?.name ?? item.ingredientId}</td>
-                          <td className="py-2 pr-4">{item.quantity}</td>
-                          <td className="py-2 pr-4">{item.unit}</td>
-                          <td className="py-2 pr-4">
-                            <span className={`rounded-full px-2 py-1 text-[10px] font-semibold uppercase tracking-wide ${alreadyOwned ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-700"}`}>
+                <h3 className="sub-head">Ingredient breakdown</h3>
+                <div className="table-wrap">
+                  <table className="ledger">
+                    <thead>
+                      <tr>
+                        <th scope="col">Ingredient</th>
+                        <th scope="col">Qty</th>
+                        <th scope="col">Unit</th>
+                        <th scope="col">Status</th>
+                        <th scope="col" className="num">Price</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {selectedRecipe.ingredients.map((item) => {
+                        const ingredient = ingredientMap[item.ingredientId];
+                        const alreadyOwned = (inventory[item.ingredientId] ?? 0) >= item.quantity;
+                        return (
+                          <tr key={`${selectedRecipe.id}-${item.ingredientId}`}>
+                            <td>{ingredient?.name ?? item.ingredientId}</td>
+                            <td>{item.quantity}</td>
+                            <td>{item.unit}</td>
+                            <td className={alreadyOwned ? "status--owned" : "status--buy"}>
                               {alreadyOwned ? "Owned" : "Buy"}
-                            </span>
-                          </td>
-                          <td className="py-2 pr-4">₱{ingredient?.estimatedPrice ?? 0}</td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
+                            </td>
+                            <td className="num">₱{ingredient?.estimatedPrice ?? 0}</td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
               </div>
-            </div>
 
-            <div className="mt-5">
-              <h3 className="text-lg font-semibold text-slate-900">Cooking instructions</h3>
-              <ol className="mt-4 space-y-3">
-                {selectedRecipe.steps.map((step, index) => (
-                  <li key={`${selectedRecipe.id}-step-${index}`} className="flex gap-3 rounded-2xl bg-slate-50 p-3">
-                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-900 text-sm font-semibold text-white">
-                      {index + 1}
-                    </span>
-                    <span className="pt-1 text-sm text-slate-700">{step}</span>
-                  </li>
+              <div>
+                <h3 className="sub-head">Cooking instructions</h3>
+                <ol className="steps">
+                  {selectedRecipe.steps.map((step, index) => (
+                    <li key={`${selectedRecipe.id}-step-${index}`}>
+                      <span className="steps__n" aria-hidden="true">{index + 1}</span>
+                      <span>{step}</span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+
+              <ul className="tips">
+                {selectedRecipe.tips.map((tip) => (
+                  <li key={tip}>{tip}</li>
                 ))}
-              </ol>
-            </div>
-
-            <div className="mt-5 flex flex-wrap gap-3">
-              {selectedRecipe.tips.map((tip) => (
-                <span key={tip} className="rounded-full bg-amber-50 px-3 py-1.5 text-xs font-medium text-amber-700">
-                  {tip}
-                </span>
-              ))}
-            </div>
-          </div>
-
-          <div className="space-y-6">
-            <div className="rounded-[28px] border border-slate-200 bg-white p-5 shadow-sm">
-              <div className="flex items-center justify-between gap-3">
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Shopping list</p>
-                  <h2 className="mt-1 text-xl font-semibold">Next purchases</h2>
-                </div>
-                <div className="flex gap-2">
-                  <button type="button" onClick={copyShoppingList} className="rounded-full border border-slate-200 p-2 text-slate-700 transition hover:border-slate-300 hover:bg-slate-50">
-                    <Copy className="h-4 w-4" />
-                  </button>
-                  <button type="button" onClick={() => window.print()} className="rounded-full border border-slate-200 p-2 text-slate-700 transition hover:border-slate-300 hover:bg-slate-50">
-                    <Printer className="h-4 w-4" />
-                  </button>
-                </div>
-              </div>
-
-              <ul className="mt-4 space-y-2">
-                {shoppingList.length > 0 ? (
-                  shoppingList.map((item) => {
-                    const ingredient = ingredientMap[item.ingredientId];
-                    const key = `${selectedRecipe.id}-${item.ingredientId}`;
-                    const isChecked = checkedItems[key] ?? false;
-                    const neededQuantity = Math.max(item.quantity - (inventory[item.ingredientId] ?? 0), 0);
-
-                    return (
-                      <li key={key} className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-3">
-                        <label className="flex items-center gap-3 text-sm text-slate-700">
-                          <input
-                            type="checkbox"
-                            checked={isChecked}
-                            onChange={() =>
-                              setCheckedItems((current) => ({
-                                ...current,
-                                [key]: !isChecked,
-                              }))
-                            }
-                            className="h-4 w-4 rounded border-slate-300 text-amber-500 focus:ring-amber-400"
-                          />
-                          <span className={isChecked ? "line-through text-slate-400" : ""}>
-                            {ingredient?.name ?? item.ingredientId} · {neededQuantity} {item.unit}
-                          </span>
-                        </label>
-                        <span className="text-xs font-medium text-slate-500">₱{ingredient?.estimatedPrice ?? 0}</span>
-                      </li>
-                    );
-                  })
-                ) : (
-                  <li className="rounded-2xl border border-dashed border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-700">
-                    You already have everything needed for this recipe.
-                  </li>
-                )}
               </ul>
-
-              <div className="mt-5 rounded-2xl bg-slate-900 p-4 text-slate-50">
-                <p className="text-[11px] uppercase tracking-[0.15em] text-slate-300">Remaining shopping cost</p>
-                <p className="mt-2 flex items-center gap-2 text-2xl font-semibold text-white">
-                  <DollarSign className="h-5 w-5 text-emerald-300" />
-                  ₱{remainingShoppingCost}
-                </p>
-              </div>
             </div>
 
-            <div className="rounded-[28px] border border-slate-200 bg-white p-5 shadow-sm">
-              <div className="flex items-center justify-between gap-3">
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Price database</p>
-                  <h2 className="mt-1 text-xl font-semibold">Philippine market estimates</h2>
-                </div>
-                <Clock3 className="h-5 w-5 text-sky-600" />
-              </div>
-              <p className="mt-3 text-sm text-slate-600">
-                Pricing reflects estimated local market ranges for planning, not live API data.
-              </p>
-              <div className="mt-4 space-y-2">
-                {ingredients.slice(0, 6).map((ingredient) => (
-                  <div key={ingredient.id} className="flex items-center justify-between rounded-2xl bg-slate-50 p-3 text-sm text-slate-700">
-                    <span className="font-medium text-slate-800">{ingredient.name}</span>
-                    <span>₱{ingredient.estimatedPrice}/{ingredient.unit}</span>
+            <div className="stack">
+              <section aria-labelledby="shop-head">
+                <div className="block__head">
+                  <h2 id="shop-head">Next purchases</h2>
+                  <div className="shop-actions">
+                    <button type="button" onClick={copyShoppingList} aria-label="Copy shopping list" className="icon-btn">
+                      <Copy aria-hidden="true" />
+                    </button>
+                    <button type="button" onClick={() => window.print()} aria-label="Print shopping list" className="icon-btn">
+                      <Printer aria-hidden="true" />
+                    </button>
                   </div>
-                ))}
-              </div>
+                </div>
+
+                <ul className="shop">
+                  {shoppingList.length > 0 ? (
+                    shoppingList.map((item) => {
+                      const ingredient = ingredientMap[item.ingredientId];
+                      const key = `${selectedRecipe.id}-${item.ingredientId}`;
+                      const isChecked = checkedItems[key] ?? false;
+                      const neededQuantity = Math.max(item.quantity - (inventory[item.ingredientId] ?? 0), 0);
+
+                      return (
+                        <li key={key} className={isChecked ? "is-checked" : undefined}>
+                          <label>
+                            <input
+                              type="checkbox"
+                              checked={isChecked}
+                              onChange={() =>
+                                setCheckedItems((current) => ({
+                                  ...current,
+                                  [key]: !isChecked,
+                                }))
+                              }
+                            />
+                            <span className="shop__item">
+                              <span className="shop__name">{ingredient?.name ?? item.ingredientId}</span>
+                              <span className="shop__qty">{neededQuantity} {item.unit}</span>
+                            </span>
+                          </label>
+                          <span className="shop__price">₱{ingredient?.estimatedPrice ?? 0}</span>
+                        </li>
+                      );
+                    })
+                  ) : (
+                    <li className="empty">
+                      You already have everything needed for this recipe.
+                    </li>
+                  )}
+                </ul>
+
+                <dl className="total">
+                  <dt>Remaining shopping cost</dt>
+                  <dd>₱{remainingShoppingCost}</dd>
+                </dl>
+              </section>
+
+              <section className="block" aria-labelledby="market-head">
+                <h2 id="market-head" className="sub-head">Philippine market estimates</h2>
+                <p className="note">
+                  Pricing reflects estimated local market ranges for planning, not live API data.
+                </p>
+                <div className="table-wrap">
+                  <table className="ledger">
+                    <thead>
+                      <tr>
+                        <th scope="col">Ingredient</th>
+                        <th scope="col" className="num">Price</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {ingredients.slice(0, 6).map((ingredient) => (
+                        <tr key={ingredient.id}>
+                          <td>{ingredient.name}</td>
+                          <td className="num">₱{ingredient.estimatedPrice}/{ingredient.unit}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
             </div>
           </div>
         </section>
 
         {activeBudget > 0 && activeBudget < 100 && (
-          <section className="mt-8 rounded-[28px] border border-amber-200 bg-amber-50 p-5 shadow-sm">
-            <div className="flex items-center gap-3">
-              <Wallet className="h-5 w-5 text-amber-700" />
-              <div>
-                <p className="text-lg font-semibold text-amber-900">Budget warning</p>
-                <p className="text-sm text-amber-800">
-                  Your budget is tight. Try affordable dishes like Ginisang Sardinas, Tortang Talong, or Tokwa with Soy Garlic Sauce first.
-                </p>
-              </div>
+          <section className="alert" role="status">
+            <Wallet aria-hidden="true" />
+            <div>
+              <p className="alert__title">Budget warning</p>
+              <p>
+                Your budget is tight. Try affordable dishes like Ginisang Sardinas, Tortang Talong, or Tokwa with Soy Garlic Sauce first.
+              </p>
             </div>
           </section>
         )}
-      </div>
-    </main>
+      </main>
+    </div>
   );
 }
