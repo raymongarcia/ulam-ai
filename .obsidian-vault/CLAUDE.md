@@ -20,7 +20,7 @@
 
 Update this section every time you return after a break. Thirty seconds here saves five minutes of re-orientation.
 
-Last updated: 2026-12-22 (Supabase dish catalogue; 15 more dishes, 46 total)
+Last updated: 2026-12-22 (feed and dish database merged to master in PR #2)
 
 ### Built
 
@@ -32,8 +32,8 @@ Last updated: 2026-12-22 (Supabase dish catalogue; 15 more dishes, 46 total)
   - Favorites and cooking history; shopping list ("Next purchases") with checkboxes, copy to clipboard and print.
   - Philippine market price estimates per ingredient (market name and last-updated date).
   - Persistence in `localStorage` keys `ulam-selected-ingredients`, `ulam-budget`, `ulam-favorites`, `ulam-history`.
-- Broadside redesign (uncommitted): tokens in `src/app/tokens.css`, base rules in `src/app/base.css`, page styles in `src/app/globals.css`, theme fonts in `layout.tsx` (ADR 0002). Type check, lint and `next build` pass.
-- Swipe feed redesign (uncommitted, branch `redesign/cookbook`, ADR 0003):
+- Broadside redesign (commit `5f3335f`, PR #1): tokens in `src/app/tokens.css`, base rules in `src/app/base.css`, page styles in `src/app/globals.css`, theme fonts in `layout.tsx` (ADR 0002). Type check, lint and `next build` pass.
+- Swipe feed redesign (commit `fdb4bb7`, PR #2, ADR 0003):
   - Bottom tabs: Para sa iyo (feed), Saved, Listahan, Planner. Tab is remembered (`ulam-tab`).
   - Feed: full-height scroll-snap cards; swipe/scroll/arrow keys for next; Heart (also double-tap), Save, Listahan, Recipe buttons; each card says why it is shown.
   - On-device ranking in `src/lib/ranking.ts`: tag scores in `ulam-taste`, season boost (Noche Buena until Dec 25, Media Noche after), every 5th card exploratory, acted-on dishes held back.
@@ -41,7 +41,7 @@ Last updated: 2026-12-22 (Supabase dish catalogue; 15 more dishes, 46 total)
   - 31 dishes in `src/data/dishes.ts` (5 original, 8 holiday, 18 new everyday); 9 everyday staples added to the picker. The earlier Holiday handaan menu section was replaced by the feed.
   - Verified: tsc, lint, 20 unit tests, `next build`, and a headless Edge run through every tab (hearts, quick-skip penalty, feed growth, recipe dialog, ticking, reload persistence, no console errors).
 
-- Dish database (uncommitted, ADR 0004): Supabase schema `supabase/migrations/20261222000000_catalogue.sql`, generated `supabase/seed.sql` (`npm run db:seed`), loader `src/lib/db/supabase.ts`, row mapping `src/lib/db/rows.ts`, `CatalogueProvider` with fallback to built-in data. 15 new original dishes (nilaga, kaldereta, afritada, ginataang manok, Bicol express, laing, sopas, sisig, sinigang na hipon, lomi, curry, ampalaya, fried chicken, escabeche, champorado) and 9 ingredients. Verified: 25 tests incl. PGlite round trip and RLS; browser runs against a stand-in Supabase API (data loads, a DB-only price shows), with it down (fallback notice, built-in data), and with no database configured.
+- Dish database (commit `fdb4bb7`, PR #2, ADR 0004): Supabase schema `supabase/migrations/20261222000000_catalogue.sql`, generated `supabase/seed.sql` (`npm run db:seed`), loader `src/lib/db/supabase.ts`, row mapping `src/lib/db/rows.ts`, `CatalogueProvider` with fallback to built-in data. 15 new original dishes (nilaga, kaldereta, afritada, ginataang manok, Bicol express, laing, sopas, sisig, sinigang na hipon, lomi, curry, ampalaya, fried chicken, escabeche, champorado) and 9 ingredients. Verified: 25 tests incl. PGlite round trip and RLS; browser runs against a stand-in Supabase API (data loads, a DB-only price shows), with it down (fallback notice, built-in data), and with no database configured.
 
 ### In progress
 
