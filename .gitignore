@@ -39,3 +39,11 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Obsidian: machine-specific workspace files
+.obsidian-vault/.obsidian/workspace.json
+.obsidian-vault/.obsidian/workspace-mobile.json
+.claude/settings.local.json
+
+# graphify: generated code graph, rebuild with `graphify update .`
+graphify-out/
