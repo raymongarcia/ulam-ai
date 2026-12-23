@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "db:seed": "tsx scripts/seed-sql.ts"
+    "db:seed": "tsx scripts/seed-sql.ts",
+    "dishes:draw": "node scripts/draw-dishes.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.121.0",

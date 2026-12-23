@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { X } from "lucide-react";
 import type { Recipe } from "@/lib/types";
 import { useCatalogue } from "./CatalogueProvider";
+import DishArt from "./DishArt";
 
 type RecipeDialogProps = {
   dish: Recipe | null;
@@ -41,6 +42,7 @@ export default function RecipeDialog({ dish, onClose }: RecipeDialogProps) {
               <X aria-hidden="true" />
             </button>
           </div>
+          <DishArt dishId={dish.id} className="recipe-dialog__art" eager />
           <p className="lot__desc">{dish.description}</p>
 
           <dl className="facts">

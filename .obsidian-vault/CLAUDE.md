@@ -20,7 +20,7 @@
 
 Update this section every time you return after a break. Thirty seconds here saves five minutes of re-orientation.
 
-Last updated: 2026-12-22 (feed and dish database merged to master in PR #2)
+Last updated: 2026-12-23 (dish illustrations added)
 
 ### Built
 
@@ -43,6 +43,8 @@ Last updated: 2026-12-22 (feed and dish database merged to master in PR #2)
 
 - Dish database (commit `fdb4bb7`, PR #2, ADR 0004): Supabase schema `supabase/migrations/20261222000000_catalogue.sql`, generated `supabase/seed.sql` (`npm run db:seed`), loader `src/lib/db/supabase.ts`, row mapping `src/lib/db/rows.ts`, `CatalogueProvider` with fallback to built-in data. 15 new original dishes (nilaga, kaldereta, afritada, ginataang manok, Bicol express, laing, sopas, sisig, sinigang na hipon, lomi, curry, ampalaya, fried chicken, escabeche, champorado) and 9 ingredients. Verified: 25 tests incl. PGlite round trip and RLS; browser runs against a stand-in Supabase API (data loads, a DB-only price shows), with it down (fallback notice, built-in data), and with no database configured.
 
+- Dish illustrations (branch `feat/dish-illustrations`, ADR 0005): 46 SVGs in `public/dishes/`, drawn by `scripts/draw-dishes.mjs` (`npm run dishes:draw`), shown in the feed, recipe dialog, Saved and Listahan. Verified: tsc, lint, 28 tests, `next build`, and headless Edge at 375, 390 and 1280 px wide (all 46 load, no overflow, no console errors).
+
 ### In progress
 
 - **Waiting on the user:** create the Supabase project, run the migration and seed, add `.env.local` (`docs/database.md`). Not yet tried against a real Supabase project.
@@ -52,7 +54,7 @@ Last updated: 2026-12-22 (feed and dish database merged to master in PR #2)
 ### Not yet implemented or verified
 
 - No component or end-to-end tests in the repo (the browser check was a one-off script).
-- Dishes have no photos; feed cards are typographic.
+- Dishes have drawings, not photos; the Planner does not show the drawings.
 - No "people like you" ranking; needs a backend with accounts.
 - No AI recommendations, backend, database or live price data.
 - `src/components/Planner.tsx` is still one ~800-line component (moved, not refactored).
@@ -65,6 +67,7 @@ These are settled. Do not reopen them without a good reason. ADRs live in `.obsi
 - UI uses the Broadside design tokens, not Tailwind palette classes (ADR 0002).
 - Swipe feed is the home screen; ranking runs on the device from tag scores (ADR 0003).
 - Dish catalogue lives in Supabase, read-only to the public; `src/data/` is the fallback and seed source (ADR 0004).
+- Dish illustrations are SVGs drawn by a script, matched by dish id (ADR 0005).
 - Recipes from other sites (e.g. Knorr) are not copied; dishes are written originally.
 
 ## File Map
@@ -97,9 +100,10 @@ ulam-ai/
 │   └── Planner.tsx               # The original planner screen
 ├── src/data/                     # Built-in catalogue: ingredients.ts, dishes.ts, catalogue.ts
 ├── supabase/                     # migrations/ (schema), seed.sql (generated), env.example
+├── scripts/draw-dishes.mjs       # npm run dishes:draw → public/dishes/, src/data/dish-art.json
 ├── scripts/seed-sql.ts           # npm run db:seed → supabase/seed.sql
 ├── src/lib/                      # types, catalogue, ranking, shopping (+tests), db/ (Supabase loader, rows, DB tests)
-├── public/                       # Static assets (scaffold SVGs)
+├── public/                       # Static assets: dishes/ (generated drawings), scaffold SVGs
 ├── docs/agents/                  # Config for the mattpocock engineering skills
 └── graphify-out/                 # Code knowledge graph (graphify)
 ```

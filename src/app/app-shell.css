@@ -162,6 +162,16 @@
   letter-spacing: 0.04em;
 }
 
+/* The drawing takes whatever height the caption leaves free. */
+.reel__art {
+  flex: 1 1 0;
+  width: 100%;
+  min-height: 0;
+  object-fit: contain;
+  object-position: left center;
+  pointer-events: none;
+}
+
 .reel__name {
   max-width: none;
   font-family: var(--font-display);
@@ -170,6 +180,19 @@
   line-height: 0.86;
   letter-spacing: var(--tracking-display);
   text-transform: uppercase;
+}
+
+/* With a drawing on the card, the name gives up some height to it. */
+.reel__art ~ .reel__name {
+  font-size: clamp(3.25rem, min(18vw, 11dvh), 7rem);
+  line-height: 1.04;
+}
+
+/* Short screens: the drawing matters more than the tags. */
+@media (max-height: 43rem) {
+  .reel__art ~ .reel__tags {
+    display: none;
+  }
 }
 
 .reel__desc {
@@ -308,6 +331,12 @@
   gap: var(--space-md);
 }
 
+.recipe-dialog__art {
+  width: min(100%, 280px);
+  height: auto;
+  margin-inline: auto;
+}
+
 /* ---------- Saved and Listahan ---------- */
 
 .collection {
@@ -365,6 +394,19 @@
   gap: var(--space-sm) var(--space-lg);
   padding-block: var(--space-md);
   border-bottom: var(--rule-hair) solid var(--color-rule);
+}
+
+.dish-row__main {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  min-width: 0;
+}
+
+.dish-row__art {
+  flex: none;
+  width: 72px;
+  height: 72px;
 }
 
 .dish-row__text {

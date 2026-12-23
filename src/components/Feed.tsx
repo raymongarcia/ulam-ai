@@ -5,6 +5,7 @@ import { BookOpen, Bookmark, ChevronDown, Heart, ListChecks, ListPlus } from "lu
 import { nextBatch, signalForLeave, tagLabel, type FeedItem } from "@/lib/ranking";
 import type { Signal, TasteProfile } from "@/lib/types";
 import { useCatalogue } from "./CatalogueProvider";
+import DishArt from "./DishArt";
 
 /** Cards added each time the user nears the end of the feed. */
 const BATCH = 6;
@@ -167,6 +168,7 @@ export default function Feed({
           >
             <div className="reel__main">
               <p className="reel__reason">{item.reason}</p>
+              <DishArt dishId={dish.id} className="reel__art" eager />
               <h2 id={titleId} className="reel__name">{dish.name}</h2>
               <p className="reel__desc">{dish.description}</p>
 
