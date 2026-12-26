@@ -738,6 +738,18 @@ h3 {
   aspect-ratio: 16 / 9;
 }
 
+/* Dish pictures stay in full colour; only data-slot photos get the duotone. */
+.photo__art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.photo__art[data-kind="render"] {
+  object-fit: cover;
+}
+
 .is-active .photo,
 .photo--sheet {
   border: var(--rule-frame) solid var(--color-ink);

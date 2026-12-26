@@ -2,10 +2,13 @@
 
 import { useEffect, useEffectEvent, useRef, useState, type KeyboardEvent } from "react";
 import { BookOpen, Bookmark, ChevronDown, Heart, ListChecks, ListPlus } from "lucide-react";
+import { FEED_VIDEO_INDEX } from "@/lib/feedVideo";
+import { prefersReducedMotion } from "@/lib/motion";
 import { nextBatch, signalForLeave, tagLabel, type FeedItem } from "@/lib/ranking";
 import type { Signal, TasteProfile } from "@/lib/types";
 import { useCatalogue } from "./CatalogueProvider";
 import DishArt from "./DishArt";
+import FeedVideo from "./FeedVideo";
 
 /** Cards added each time the user nears the end of the feed. */
 const BATCH = 6;
@@ -25,8 +28,6 @@ type FeedProps = {
   onLeave: (dishId: string, signal: Signal) => void;
   onOpenRecipe: (dishId: string) => void;
 };
-
-const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export default function Feed({
   profile,
@@ -52,16 +53,12 @@ export default function Feed({
     return first.length === BATCH ? first : pick(new Set());
   });
   const scroller = useRef<HTMLDivElement>(null);
-  const activeIndex = useRef(0);
+  const activeIndex = useRef(FEED_VIDEO_INDEX);
   const enteredAt = useRef(0);
   /** Cards already judged (acted on, or swiped past), so they count once. */
   const judged = useRef(new Set<string>());
   /** Feed position where the current round of dishes began. */
   const roundStart = useRef(0);
-
-  useEffect(() => {
-    enteredAt.current = performance.now();
-  }, []);
 
   /** Appends the next batch, ranked by what the user has shown us so far. */
   const extendQueue = (current: FeedItem[]) => {
@@ -145,6 +142,7 @@ export default function Feed({
       tabIndex={0}
       onKeyDown={handleKeyDown}
     >
+      <FeedVideo onNext={() => scrollByCard(1)} />
       {queue.map((item, index) => {
         const dish = dishById[item.dishId];
         if (!dish) return null;
@@ -160,7 +158,7 @@ export default function Feed({
             data-index={index}
             className={`reel reel--${TONES[index % TONES.length]}`}
             aria-labelledby={titleId}
-            aria-posinset={index + 1}
+            aria-posinset={index + 2}
             aria-setsize={-1}
             onDoubleClick={() => {
               if (!isLiked) act(item, onToggleLike);
@@ -168,7 +166,7 @@ export default function Feed({
           >
             <div className="reel__main">
               <p className="reel__reason">{item.reason}</p>
-              <DishArt dishId={dish.id} className="reel__art" eager />
+              <DishArt dishId={dish.id} className="reel__art" sizes="(max-width: 760px) 100vw, 760px" eager />
               <h2 id={titleId} className="reel__name">{dish.name}</h2>
               <p className="reel__desc">{dish.description}</p>
 

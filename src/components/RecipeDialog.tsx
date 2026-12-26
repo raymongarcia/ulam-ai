@@ -42,7 +42,7 @@ export default function RecipeDialog({ dish, onClose }: RecipeDialogProps) {
               <X aria-hidden="true" />
             </button>
           </div>
-          <DishArt dishId={dish.id} className="recipe-dialog__art" eager />
+          <DishArt dishId={dish.id} className="recipe-dialog__art" sizes="280px" eager />
           <p className="lot__desc">{dish.description}</p>
 
           <dl className="facts">

@@ -20,7 +20,7 @@
 
 Update this section every time you return after a break. Thirty seconds here saves five minutes of re-orientation.
 
-Last updated: 2026-12-23 (dish illustrations added)
+Last updated: 2026-12-26 (all 46 dishes have realistic renders; opening video in place)
 
 ### Built
 
@@ -45,6 +45,9 @@ Last updated: 2026-12-23 (dish illustrations added)
 
 - Dish illustrations (branch `feat/dish-illustrations`, ADR 0005): 46 SVGs in `public/dishes/`, drawn by `scripts/draw-dishes.mjs` (`npm run dishes:draw`), shown in the feed, recipe dialog, Saved and Listahan. Verified: tsc, lint, 28 tests, `next build`, and headless Edge at 375, 390 and 1280 px wide (all 46 load, no overflow, no console errors).
 
+- Realistic renders (branch `feat/realistic-ulam`, ADR 0006): all 46 dishes show their own Blender render in the feed, recipe dialog, Saved, Listahan and Planner. Files in `public/dish-renders/`, ids in `src/data/dish-renders.json`, generator in `scripts/render-dishes/` (`menu.py` holds 42 dishes; adobo, lumpia, BBQ and sinigang have their own files). Verified: tsc, lint of `src` and `scripts`, 38 tests, `next build`, and headless Edge (all 46 seen in the feed with the right picture; Planner cards; no console errors).
+- Opening video (branch `feat/realistic-ulam`, ADR 0007): `FeedVideo.tsx` is the first feed card. Uses the real reel, 3.4 MB at 720x1280. Verified: a 23-point headless Edge run (autoplay, tap for sound, pause off-screen, reduced motion, taste profile untouched by the video).
+
 ### In progress
 
 - **Waiting on the user:** create the Supabase project, run the migration and seed, add `.env.local` (`docs/database.md`). Not yet tried against a real Supabase project.
@@ -54,7 +57,8 @@ Last updated: 2026-12-23 (dish illustrations added)
 ### Not yet implemented or verified
 
 - No component or end-to-end tests in the repo (the browser check was a one-off script).
-- Dishes have drawings, not photos; the Planner does not show the drawings.
+- A dish added only in the database has no render until one is modelled in `scripts/render-dishes/menu.py`.
+- `npm run lint` fails on the Obsidian plugin files in `.obsidian-vault/`; the project's own code is clean.
 - No "people like you" ranking; needs a backend with accounts.
 - No AI recommendations, backend, database or live price data.
 - `src/components/Planner.tsx` is still one ~800-line component (moved, not refactored).
@@ -68,6 +72,8 @@ These are settled. Do not reopen them without a good reason. ADRs live in `.obsi
 - Swipe feed is the home screen; ranking runs on the device from tag scores (ADR 0003).
 - Dish catalogue lives in Supabase, read-only to the public; `src/data/` is the fallback and seed source (ADR 0004).
 - Dish illustrations are SVGs drawn by a script, matched by dish id (ADR 0005).
+- Realistic Blender renders replace drawings dish by dish; the drawing stays as the fallback (ADR 0006).
+- The feed opens with a short video that never affects the taste profile (ADR 0007).
 - Recipes from other sites (e.g. Knorr) are not copied; dishes are written originally.
 
 ## File Map
@@ -96,14 +102,17 @@ ulam-ai/
 ├── src/components/
 │   ├── AnongUlamApp.tsx          # Shell: tabs, persisted state, signals → taste profile
 │   ├── Feed.tsx                  # Swipe feed (scroll-snap, dwell/skip detection, batches)
+│   ├── FeedVideo.tsx             # Opening video card (index -1, before the dishes)
+│   ├── RecipePhoto.tsx           # Dish picture in the Planner, in colour
 │   ├── SavedView.tsx, ListView.tsx, DishRow.tsx, RecipeDialog.tsx
 │   └── Planner.tsx               # The original planner screen
 ├── src/data/                     # Built-in catalogue: ingredients.ts, dishes.ts, catalogue.ts
 ├── supabase/                     # migrations/ (schema), seed.sql (generated), env.example
 ├── scripts/draw-dishes.mjs       # npm run dishes:draw → public/dishes/, src/data/dish-art.json
+├── scripts/render-dishes/        # Blender scenes for the realistic renders and the reel (README inside)
 ├── scripts/seed-sql.ts           # npm run db:seed → supabase/seed.sql
 ├── src/lib/                      # types, catalogue, ranking, shopping (+tests), db/ (Supabase loader, rows, DB tests)
-├── public/                       # Static assets: dishes/ (generated drawings), scaffold SVGs
+├── public/                       # Static assets: dishes/ (generated drawings), dish-renders/ (realistic renders), reel/ (opening video), scaffold SVGs
 ├── docs/agents/                  # Config for the mattpocock engineering skills
 └── graphify-out/                 # Code knowledge graph (graphify)
 ```
