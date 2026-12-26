@@ -1,8 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { ChefHat, Copy, Heart, Printer, Search, Wallet } from "lucide-react";
-import type { Difficulty, Ingredient, IngredientCategory, MealType } from "@/lib/types";
+import { dishCost } from "@/lib/catalogue";
+import { buildShoppingList } from "@/lib/shopping";
+import type { Difficulty, Ingredient, IngredientCategory, MealType, RecipeIngredient } from "@/lib/types";
 import { copyText } from "@/lib/usePersistentState";
 import { useCatalogue } from "./CatalogueProvider";
 import RecipePhoto from "./RecipePhoto";
@@ -180,11 +183,7 @@ export default function Planner({ favorites, onToggleFavorite }: PlannerProps) {
         const matchPercentage = Math.round(
           (ownedIngredients.length / recipe.ingredients.length) * 100,
         );
-        const additionalCost = missingIngredients.reduce((total, item) => {
-          const ingredient = ingredientMap[item.ingredientId];
-          const price = ingredient?.estimatedPrice ?? 0;
-          return total + Math.max(price * item.quantity, 0);
-        }, 0);
+        const additionalCost = dishCost(missingIngredients, ingredientMap);
         const totalCost = recipe.estimatedTotalCost;
         const fitsBudget = totalCost <= budget;
         const worksForTime = recipe.prepMinutes + recipe.cookMinutes <= prepTimeLimit;
@@ -234,12 +233,13 @@ export default function Planner({ favorites, onToggleFavorite }: PlannerProps) {
     return neededCount < item.quantity;
   });
 
-  const remainingShoppingCost = shoppingList.reduce((total, item) => {
-    const ingredient = ingredientMap[item.ingredientId];
-    const estimatedPrice = ingredient?.estimatedPrice ?? 0;
-    const neededQuantity = Math.max(item.quantity - (inventory[item.ingredientId] ?? 0), 0);
-    return total + estimatedPrice * neededQuantity;
-  }, 0);
+  /** What you would pay at the market: a whole bottle even if the recipe needs 3 tbsp. */
+  const purchaseCost = (item: RecipeIngredient) => {
+    const quantity = Math.max(item.quantity - (inventory[item.ingredientId] ?? 0), 0);
+    const toBuy = buildShoppingList([{ ...selectedRecipe, ingredients: [{ ...item, quantity }] }], ingredientMap);
+    return toBuy[0]?.cost ?? 0;
+  };
+  const remainingShoppingCost = shoppingList.reduce((total, item) => total + purchaseCost(item), 0);
 
   const handleRecipeSelect = (recipeId: string) => {
     setSelectedRecipeId(recipeId);
@@ -815,7 +815,7 @@ export default function Planner({ favorites, onToggleFavorite }: PlannerProps) {
                               <span className="shop__qty">{neededQuantity} {item.unit}</span>
                             </span>
                           </label>
-                          <span className="shop__price">₱{ingredient?.estimatedPrice ?? 0}</span>
+                          <span className="shop__price">₱{purchaseCost(item)}</span>
                         </li>
                       );
                     })
@@ -835,13 +835,15 @@ export default function Planner({ favorites, onToggleFavorite }: PlannerProps) {
               <section className="block" aria-labelledby="market-head">
                 <h2 id="market-head" className="sub-head">Philippine market estimates</h2>
                 <p className="note">
-                  Pricing reflects estimated local market ranges for planning, not live API data.
+                  Pricing reflects estimated local market ranges for planning, not live API data.{" "}
+                  <Link href="/about">About and privacy</Link>
                 </p>
                 <div className="table-wrap">
                   <table className="ledger">
                     <thead>
                       <tr>
                         <th scope="col">Ingredient</th>
+                        <th scope="col">Source</th>
                         <th scope="col" className="num">Price</th>
                       </tr>
                     </thead>
@@ -849,6 +851,7 @@ export default function Planner({ favorites, onToggleFavorite }: PlannerProps) {
                       {ingredients.slice(0, 6).map((ingredient) => (
                         <tr key={ingredient.id}>
                           <td>{ingredient.name}</td>
+                          <td>{ingredient.market}</td>
                           <td className="num">₱{ingredient.estimatedPrice}/{ingredient.unit}</td>
                         </tr>
                       ))}

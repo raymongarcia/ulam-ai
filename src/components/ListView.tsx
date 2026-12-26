@@ -7,6 +7,7 @@ import type { IngredientCategory } from "@/lib/types";
 import { copyText } from "@/lib/usePersistentState";
 import { useCatalogue } from "./CatalogueProvider";
 import DishRow from "./DishRow";
+import ShareButton from "./ShareButton";
 
 const SECTION_LABELS: Record<IngredientCategory, string> = {
   Meat: "Karne",
@@ -52,18 +53,20 @@ export default function ListView({
     .filter((item) => !ticked.includes(item.ingredientId))
     .reduce((sum, item) => sum + item.cost, 0);
 
-  const copyList = async () => {
+  const listText = () => {
     const lines = shopping
       .filter((item) => !ticked.includes(item.ingredientId))
       .map((item) => `- ${item.name}: ${formatQuantity(item.buy)} ${item.unit} (≈ ₱${item.cost})`);
-    await copyText(
-      [
-        "Listahan ng mga bibilhin",
-        `Para sa: ${dishes.map((dish) => dish.name).join(", ")}`,
-        ...lines,
-        `Kabuuan: ≈ ₱${stillToBuy}`,
-      ].join("\n"),
-    );
+    return [
+      "Listahan ng mga bibilhin",
+      `Para sa: ${dishes.map((dish) => dish.name).join(", ")}`,
+      ...lines,
+      `Kabuuan: ≈ ₱${stillToBuy}`,
+    ].join("\n");
+  };
+
+  const copyList = async () => {
+    await copyText(listText());
     onNotify("Listahan copied");
   };
 
@@ -112,9 +115,16 @@ export default function ListView({
                 <h2 id="bibilhin-head">Listahan ng mga bibilhin</h2>
                 <p className="note">Tick what you already have or have bought.</p>
               </div>
-              <button type="button" onClick={copyList} aria-label="Copy shopping list" className="icon-btn">
-                <Copy aria-hidden="true" />
-              </button>
+              <div className="recipe-dialog__actions">
+                <ShareButton
+                  className="icon-btn"
+                  label="Share shopping list"
+                  payload={() => ({ title: "Listahan ng mga bibilhin", text: listText() })}
+                />
+                <button type="button" onClick={copyList} aria-label="Copy shopping list" className="icon-btn">
+                  <Copy aria-hidden="true" />
+                </button>
+              </div>
             </div>
 
             {sections.map(([category, items]) => (

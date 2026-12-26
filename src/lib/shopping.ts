@@ -16,7 +16,7 @@ const WHOLE_UNITS = new Set(["pc", "pack", "can", "bottle", "jar", "head", "bund
 
 const CATEGORY_ORDER: IngredientCategory[] = ["Meat", "Seafood", "Vegetables", "Other Ingredients"];
 
-const singular = (unit: string) => unit.replace(/s$/, "");
+export const singular = (unit: string) => unit.replace(/s$/, "");
 
 /**
  * Listahan ng mga bibilhin: every ingredient of the given dishes, with the same

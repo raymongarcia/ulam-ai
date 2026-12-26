@@ -309,6 +309,13 @@
   }
 }
 
+/* Swiping does this on touch screens, and the rail needs the room for Share. */
+@media (pointer: coarse) {
+  .rail-btn--next {
+    display: none;
+  }
+}
+
 /* ---------- the opening video ---------- */
 
 .reel.reel--video {
@@ -398,6 +405,37 @@
   width: min(100%, 280px);
   height: auto;
   margin-inline: auto;
+}
+
+.recipe-dialog__actions {
+  display: flex;
+  flex: none;
+  gap: var(--space-xs);
+}
+
+/* ---------- a dish's own page, and About ---------- */
+
+.dish-page {
+  display: grid;
+  gap: var(--space-lg);
+  max-width: 760px;
+  padding-block: var(--space-xl) var(--space-2xl);
+}
+
+.dish-page > .link-btn,
+.dish-page > .btn {
+  justify-self: start;
+}
+
+.dish-page section {
+  display: grid;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+
+.dish-page__art {
+  width: 100%;
+  height: auto;
 }
 
 /* ---------- Saved and Listahan ---------- */

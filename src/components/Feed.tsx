@@ -5,10 +5,12 @@ import { BookOpen, Bookmark, ChevronDown, Heart, ListChecks, ListPlus } from "lu
 import { FEED_VIDEO_INDEX } from "@/lib/feedVideo";
 import { prefersReducedMotion } from "@/lib/motion";
 import { nextBatch, signalForLeave, tagLabel, type FeedItem } from "@/lib/ranking";
+import { dishSharePayload } from "@/lib/share";
 import type { Signal, TasteProfile } from "@/lib/types";
 import { useCatalogue } from "./CatalogueProvider";
 import DishArt from "./DishArt";
 import FeedVideo from "./FeedVideo";
+import ShareButton from "./ShareButton";
 
 /** Cards added each time the user nears the end of the feed. */
 const BATCH = 6;
@@ -172,7 +174,7 @@ export default function Feed({
 
               <dl className="reel__facts">
                 <div>
-                  <dt>Cost</dt>
+                  <dt>Est. cost</dt>
                   <dd>₱{dish.estimatedTotalCost}</dd>
                 </div>
                 <div>
@@ -240,9 +242,15 @@ export default function Feed({
                 <BookOpen aria-hidden="true" />
                 <span aria-hidden="true">Recipe</span>
               </button>
+              <ShareButton
+                className="rail-btn"
+                label={`Share ${dish.name}`}
+                payload={() => dishSharePayload(dish, window.location.origin)}
+                showText
+              />
               <button
                 type="button"
-                className="rail-btn"
+                className="rail-btn rail-btn--next"
                 aria-label="Next dish"
                 onClick={() => scrollByCard(1)}
               >

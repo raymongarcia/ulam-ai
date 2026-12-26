@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Obsidian's own plugin files, not ours.
+    ".obsidian-vault/**",
   ]),
 ]);
 

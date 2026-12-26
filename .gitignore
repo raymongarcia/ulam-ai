@@ -47,3 +47,7 @@ next-env.d.ts
 
 # graphify: generated code graph, rebuild with `graphify update .`
 graphify-out/
+
+# made by scripts/make-pictures.mjs
+/public/pictures/
+/public/share/

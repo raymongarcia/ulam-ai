@@ -1,0 +1,6 @@
+{
+  // Cloudflare Workers serving the plain files in out/ (ADR 0008). There is no server code.
+  "name": "anong-ulam",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./out", "not_found_handling": "404-page" }
+}
