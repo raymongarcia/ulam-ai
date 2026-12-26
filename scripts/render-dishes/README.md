@@ -24,6 +24,10 @@ Those four have scenes of their own because the reel uses them. The other 42 are
     blender -b -P menu.py -- W/final CUDA 60 1080                  # all of them; skips pictures already there
     blender -b -P menu.py -- W/draft CUDA 18 400 kare-kare lomi    # quick look at two
 
+`weather()` in `kit.py` runs just before each render and gives food its real surface. Build new ingredients from `cut()`, `muscle()`, `flesh_mat()` and the other helpers rather than smooth blocks, and add a material name to `SMOOTH` only if the real thing is glossy.
+
+Judge a new ingredient close up first: `blender -b -P closeup.py -- close.png CUDA 48`.
+
 To add a dish, write a function in `menu.py` under `@dish("<dish id>")` using the ingredients from its recipe.
 
 To show a still in the app, save it as `public/dish-renders/<dish id>.jpg` and add the id to `src/data/dish-renders.json` (ADR 0006).

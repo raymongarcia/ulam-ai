@@ -3,6 +3,7 @@ from kit import *
 import adobo as A
 import lumpia as L
 import sinigang as S
+from shrimp import shrimp
 
 
 # ---------------------------------------------------------------- materials
@@ -12,7 +13,7 @@ def food(name, stops, scale=4.0, rough=0.35, bump=(13, 0.010), sss=0.2, r=(1, 0.
     M = Mat(name); rnd = M.n("ObjectInfo").outputs["Random"]
     o = M.n("VectorMath", {0: M.obj(), 1: M.n("CombineXYZ", {0: M.math("MULTIPLY", rnd, 17.0), 1: M.math("MULTIPLY", rnd, 31.0)})}, operation="ADD").outputs[0]
     n = M.noise(M.scaled(o, stretch) if stretch else o, scale, 5, 0.6, 0.5)
-    k = max(1, len(stops) - 1)
+    M.m["saucy"] = 1 if sauce else 0; k = max(1, len(stops) - 1)
     col = M.ramp(n, [(0.30 + 0.42 * i / k, c) for i, c in enumerate(stops)])
     col = M.mix(1.0, col, M.n("MapRange", {"Value": rnd, "To Min": 0.84, "To Max": 1.08}), "MULTIPLY")
     if sauce:
@@ -30,8 +31,8 @@ def two_tone(name, attr, a, b, lo=0.45, hi=0.55, **k):
                               sss_r=k.get("r", (1, 0.6, 0.3)), sss_s=k.get("s", 0.05), coat=k.get("coat", 0.4), coat_rough=0.1))
 
 
-BEEF = [(0.045, 0.016, 0.008), (0.115, 0.045, 0.020), (0.20, 0.090, 0.042)]
-PORKB = [(0.20, 0.085, 0.032), (0.36, 0.180, 0.075), (0.52, 0.320, 0.150)]
+BEEF = [(0.060, 0.023, 0.012), (0.135, 0.058, 0.030), (0.24, 0.118, 0.066)]
+PORKB = [(0.20, 0.108, 0.056), (0.35, 0.212, 0.118), (0.51, 0.350, 0.215)]
 CHICK = [(0.50, 0.29, 0.10), (0.72, 0.53, 0.25), (0.85, 0.72, 0.45)]
 POTATO = [(0.62, 0.40, 0.11), (0.74, 0.53, 0.19), (0.82, 0.64, 0.28)]
 CARROT = [(0.62, 0.150, 0.008), (0.78, 0.225, 0.012), (0.86, 0.30, 0.025)]
@@ -59,7 +60,7 @@ def many(n, make, variants=4):
 def cube(mat, w=0.18, d=0.16, h=0.15, power=5.0, rough=0.05):
     def make(i):
         r = random.Random(i * 7 + int(w * 1000)); f = lambda: r.uniform(0.85, 1.12)
-        return lump(block("cube", w * f(), d * f(), h * f(), mat, power, 28), [(rough, 3.0), (rough * 0.4, 7.0)], i)
+        return lump(block("cube", w * f(), d * f(), h * f(), mat, power * 1.6, 28), [(rough * 0.45, 2.2), (rough * 0.30, 6.0), (0.007, 17), (0.004, 34)], i)
     return make
 
 
@@ -117,35 +118,6 @@ def pechay(seed=0, L_=1.0):
     l = leaf("pechay", g, L_ * 0.62, L_ * 0.46, 0.10, 0.07, seed, tip=-0.3, thick=0.006); apply_mods(l); l.data.transform(Matrix.Translation((L_ * 0.28, 0, 0)))
     t = tube("stem", bez((-L_ * 0.5, 0, 0), (-L_ * 0.3, 0.02, 0.03), (-L_ * 0.1, 0, 0.02), (L_ * 0.1, 0, 0.03), 16), [L_ * w for w in np.linspace(0.085, 0.02, 16)], st, 14, squash=0.4)
     return join([l, t])
-
-
-def shrimp(seed=0, s=1.0, head=False):
-    M = Mat("shrimp"); u = M.attr("u").outputs["Fac"]; o = M.obj()
-    band = M.ramp(M.math("ABSOLUTE", M.math("SINE", M.math("MULTIPLY", u, 22.0))), [(0.15, 1.0), (0.75, 0.0)])
-    col = M.mix(M.math("MULTIPLY", band, 0.9), M.mix(M.noise(o, 5, 4), (0.86, 0.50, 0.33), (0.92, 0.66, 0.50)), (0.80, 0.150, 0.030))
-    col = M.mix(M.ramp(u, [(0.86, 0.0), (0.95, 1.0)]), col, (0.74, 0.085, 0.015))
-    if head: col = M.mix(M.ramp(u, [(0.20, 1.0), (0.30, 0.0)]), col, (0.78, 0.13, 0.02))
-    m = M.out(M.principled(base=col, rough=0.24, normal=M.bump(band, 0.02, 0.7), sss=0.4, sss_r=(1, 0.45, 0.25), sss_s=0.07, coat=0.7, coat_rough=0.06))
-    n, seg = 72, 26; P, R = [], []
-    span = 4.0
-    for i in range(n):
-        t = i / (n - 1); a = -0.4 + span * t; rad = 0.235 * (1 - 0.28 * t)
-        P.append((rad * math.cos(a), rad * math.sin(a), 0.02 * math.sin(3 * t)))
-        prof = interp([0, 0.03, 0.12, 0.35, 0.7, 0.9, 1], [0.35, 0.72, 1.0, 1.0, 0.72, 0.42, 0.22], t) * (1.12 if head and t < 0.24 else 1)
-        R.append(0.098 * prof * (1 + 0.055 * abs(math.sin(t * 22))))
-    b = tube("shrimp", P, R, m, seg, squash=0.86); paint(b, "u", lambda c, i: min(1.0, (i // seg) / (n - 1)))
-    parts = [b]; end = Vector(P[-1]); d = (Vector(P[-1]) - Vector(P[-3])).normalized(); ang = math.atan2(d.y, d.x)
-    for k in (-0.55, -0.2, 0.2, 0.55):
-        f = leaf("tail", m, 0.16, 0.075, 0.01, 0.01, k, tip=-0.6, n=10, m=5, thick=0.006); apply_mods(f)
-        f.data.transform(Matrix.Translation(end) @ Matrix.Rotation(ang + k, 4, "Z") @ Matrix.Translation((0.075, 0, 0))); paint(f, "u", lambda c, i: 1.0); parts.append(f)
-    if head:
-        eye = Mat("eye"); em = eye.out(eye.principled(base=(0.01, 0.008, 0.008), rough=0.1, coat=1.0))
-        for z in (-0.07, 0.07): e = pebble("eye", em, 0.018, 0, 0, 2); e.data.transform(Matrix.Translation(Vector(P[3]) + Vector((0.05, -0.03, z)))); paint(e, "u", lambda c, i: 0); parts.append(e)
-        for z in (-0.03, 0.03):
-            w = tube("feeler", bez(Vector(P[0]), Vector(P[0]) + Vector((0.12, -0.25, z)), Vector(P[0]) + Vector((-0.05, -0.38, z * 2)), Vector(P[0]) + Vector((-0.30, -0.36, z * 3)), 20), [0.006] * 12 + [0.004] * 8, m, 6)
-            paint(w, "u", lambda c, i: 0.97); parts.append(w)
-    ob = join(parts); ob.scale = (s,) * 3; bpy.context.view_layer.update(); ob.data.transform(ob.matrix_world); ob.matrix_world = Matrix()
-    return ob
 
 
 def fish_mat(kind):
@@ -363,14 +335,23 @@ def crust_mat():
 
 
 def belly_mat():
-    """Lechon kawali: blistered skin over browned bands of fat and meat."""
-    M = Mat("belly"); o = M.obj(); z = M.n("SeparateXYZ", {0: o}).outputs[2]
-    zz = M.n("MapRange", {"Value": M.math("ADD", z, M.math("MULTIPLY", M.math("SUBTRACT", M.noise(o, 3, 4), 0.5), 0.12)), "From Min": -0.24, "From Max": 0.24}); f = M.noise(M.scaled(o, (1, 6, 6)), 5, 5, 0.65, 0.5)
-    meat = M.ramp(f, [(0.3, (0.16, 0.055, 0.022)), (0.7, (0.42, 0.195, 0.085))]); fat = M.ramp(f, [(0.3, (0.62, 0.36, 0.13)), (0.7, (0.82, 0.62, 0.33))])
-    col = M.mix(M.ramp(zz, [(0, 0.0), (0.30, 0.0), (0.35, 1.0), (0.46, 1.0), (0.51, 0.0), (0.66, 0.0), (0.71, 1.0), (0.86, 1.0)]), meat, fat); skin = M.ramp(zz, [(0.86, 0.0), (0.90, 1.0)])
-    col = M.mix(skin, col, M.ramp(M.noise(o, 6, 5), [(0.3, (0.66, 0.29, 0.045)), (0.7, (0.34, 0.095, 0.012))]))
-    b = M.bump(M.math("MULTIPLY", M.voronoi(o, 20), skin), 0.06, 0.9); b = M.bump(f, 0.03, 0.8, b)
-    return M.out(M.principled(base=col, rough=0.33, normal=b, sss=0.12, sss_r=(1, 0.5, 0.25), sss_s=0.04, coat=0.45, coat_rough=0.14))
+    """Lechon kawali: blistered crackling over fat and meat that wander and break up, the way belly really runs."""
+    M = Mat("belly"); o = M.obj(); rnd = M.n("ObjectInfo").outputs["Random"]; q = M.n("VectorMath", {0: o, 1: M.n("CombineXYZ", {0: M.math("MULTIPLY", rnd, 9.0), 1: M.math("MULTIPLY", rnd, 5.0)})}, operation="ADD").outputs[0]
+    z = M.n("SeparateXYZ", {0: o}).outputs[2]; warp = M.math("ADD", M.math("MULTIPLY", M.math("SUBTRACT", M.noise(q, 1.9, 3), 0.5), 0.34), M.math("MULTIPLY", M.math("SUBTRACT", M.noise(q, 9, 5), 0.5), 0.07))
+    zz = M.n("MapRange", {"Value": M.math("ADD", z, warp), "From Min": -0.24, "From Max": 0.24}); f = M.noise(M.scaled(q, (0.8, 8, 8)), 4.5, 8, 0.7, 0.6)
+    meat = M.ramp(f, [(0.34, (0.115, 0.036, 0.014)), (0.52, (0.27, 0.105, 0.043)), (0.70, (0.46, 0.225, 0.105))]); fat = M.ramp(M.noise(q, 7, 6), [(0.35, (0.60, 0.36, 0.14)), (0.65, (0.82, 0.64, 0.38))])
+    col = M.mix(M.ramp(zz, [(0, 0.0), (0.22, 0.0), (0.27, 1.0), (0.36, 0.9), (0.43, 0.0), (0.70, 0.0), (0.76, 1.0), (0.86, 1.0)]), meat, fat); seared = M.ramp(M.noise(q, 4, 6, 0.65), [(0.50, 0.0), (0.74, 0.75)]); col = M.mix(seared, col, (0.30, 0.105, 0.020))
+    skin = M.ramp(M.n("MapRange", {"Value": M.math("ADD", z, M.math("MULTIPLY", M.math("SUBTRACT", M.noise(q, 5, 4), 0.5), 0.05)), "From Min": 0.155, "From Max": 0.185}), [(0, 0.0), (1, 1.0)])
+    col = M.mix(skin, col, M.ramp(M.noise(q, 7, 6, 0.66), [(0.3, (0.70, 0.34, 0.060)), (0.52, (0.50, 0.175, 0.022)), (0.72, (0.25, 0.065, 0.009))]))
+    b = M.bump(M.math("MULTIPLY", M.voronoi(q, 17), skin), 0.085, 1.0); b = M.bump(f, 0.045, 0.9, b)
+    return M.out(M.principled(base=col, rough=0.32, normal=b, sss=0.10, sss_r=(1, 0.5, 0.25), sss_s=0.04, coat=0.4, coat_rough=0.16))
+
+
+def belly(mat, seed=0):
+    """Chopped slab of belly with a rough cleaver edge."""
+    r = random.Random(seed * 5 + 2); ob = block("belly", r.uniform(0.26, 0.36), r.uniform(0.13, 0.19), r.uniform(0.20, 0.24), mat, 11, 30)
+    sh = Matrix.Identity(4); sh[0][1], sh[2][0], sh[0][2] = r.uniform(-0.35, 0.35), r.uniform(-0.12, 0.12), r.uniform(-0.2, 0.2); ob.data.transform(sh)
+    return lump(ob, [(0.055, 2.4), (0.032, 5.5, (0.6, 1.6, 1.6)), (0.018, 11, (0.4, 2.2, 2.2)), (0.007, 26)], seed)
 
 
 # ---------------------------------------------------------------- tableware
@@ -453,6 +434,7 @@ class Pot:
     def pour(s, mat, soup=False, men=0.030, wob=0.008):
         s.pool = sauce_pool("pool", mat, s.R + 0.002, s.z, s.items or None, 120, men, 0.03, wob)
         if soup: add_depth(s.pool, s.items + [s.ob])
+        Pot.last = s
         s.solid.append(s.pool); return s
 
     def top(s, items, key, gap=0.5, spread=0.7, flat=0.35, frames=45, faces=50, seed=2, lift=0.35):
@@ -488,3 +470,72 @@ class Plate:
         p = sauce_pool("puddle", mat, R, z, s.items or None, 90, 0.022, 0.03, 0.004, shape=lambda a: (1 + 0.10 * noise.noise(Vector((math.cos(a) * 1.7, math.sin(a) * 1.7, seed)))) * oval / math.hypot(math.cos(a), oval * math.sin(a)), seed=seed); s.solid.append(p); return s
 
     def tree(s): return bvh(s.solid)
+
+
+# ---------------------------------------------------------------- ingredients built the way they really are
+def carrot_mat(sauce=None):
+    """Real carrot anatomy along X: paler core with a star-shaped edge, rays through the outer flesh, ringed skin."""
+    M = Mat("carrot"); M.m["saucy"] = 1 if sauce else 0; o = M.obj(); s = M.n("SeparateXYZ", {0: o}); y, z = s.outputs[1], s.outputs[2]
+    r = M.math("SQRT", M.math("ADD", M.math("POWER", y, 2.0), M.math("POWER", z, 2.0))); ang = M.math("ARCTAN2", z, y)
+    rays = M.noise(M.n("CombineXYZ", {0: M.math("MULTIPLY", M.math("COSINE", ang), 6.0), 1: M.math("MULTIPLY", M.math("SINE", ang), 6.0), 2: M.math("MULTIPLY", r, 3.0)}), 2.4, 6, 0.65)
+    edge = M.math("ADD", r, M.math("MULTIPLY", M.math("SUBTRACT", rays, 0.5), 0.045)); core = M.ramp(edge, [(0.050, 1.0), (0.060, 0.0)]); ringl = M.ramp(M.math("ABSOLUTE", M.math("SUBTRACT", edge, 0.057)), [(0.0, 0.8), (0.007, 0.0)])
+    col = M.mix(rays, (0.60, 0.135, 0.008), (0.84, 0.265, 0.022)); col = M.mix(core, col, M.mix(rays, (0.78, 0.33, 0.045), (0.88, 0.46, 0.09))); col = M.mix(ringl, col, (0.90, 0.50, 0.12))
+    skin = M.attr("outer").outputs["Fac"]; lines = M.noise(M.scaled(o, (7, 1.2, 1.2)), 5, 5, 0.6, 0.4); col = M.mix(M.math("MULTIPLY", skin, 0.75), col, M.mix(lines, (0.50, 0.105, 0.006), (0.74, 0.20, 0.014)))
+    if sauce: col = M.mix(M.math("MULTIPLY", M.ramp(M.noise(o, 3, 4), [(0.45, 0.0), (0.68, 1.0)]), 0.30), col, sauce)
+    b = M.bump(rays, 0.010, 0.7); b = M.bump(lines, 0.010, 0.5, b)
+    return M.out(M.principled(base=col, rough=0.34, normal=b, sss=0.25, sss_r=(1, 0.4, 0.08), sss_s=0.06, coat=0.45, coat_rough=0.15))
+
+
+def carrot_cut(mat, seed=0, R=0.115, L_=0.24):
+    """Roll-cut carrot: a short cylinder along X with two slanted ends."""
+    rg = random.Random(seed); R *= rg.uniform(0.82, 1.12); n, seg = 26, 48; sl = [rg.uniform(-0.55, 0.55) for _ in range(4)]; V, F, O = [], [], []
+    prof = [(0, f) for f in np.linspace(0, 0.97, 9)] + [(t, 1.0) for t in np.linspace(0.02, 0.98, n)] + [(1, f) for f in np.linspace(0.97, 0, 9)]
+    for t, f in prof:
+        for j in range(seg):
+            a = 2 * math.pi * j / seg; y, z = R * f * math.cos(a) * (1 - 0.06 * t), R * f * math.sin(a) * (1 - 0.06 * t)
+            V.append((L_ * (t - 0.5) + (1 - t) * (sl[0] * y + sl[1] * z) + t * (sl[2] * y + sl[3] * z), y, z)); O.append(1.0 if f == 1.0 and 0.01 < t < 0.99 else 0.0)
+    F = [(i * seg + j, i * seg + (j + 1) % seg, (i + 1) * seg + (j + 1) % seg, (i + 1) * seg + j) for i in range(len(prof) - 1) for j in range(seg)]
+    ob = mesh_obj("carrot", V, F, mat); ob.data.attributes.new("outer", "FLOAT", "POINT").data.foreach_set("value", O)
+    return lump(ob, [(0.008, 5), (0.004, 14), (0.002, 36)], seed)
+
+
+def flesh_mat(name, inside, rind, grainy=0.5, sauce=None, samt=0.30, coat=0.35, sss=0.25, r=(1, 0.6, 0.25)):
+    """Vegetable flesh on the cut faces, skin or rind on the curved outside (attribute 'outer')."""
+    M = Mat(name); M.m["saucy"] = 1 if sauce else 0; rnd = M.n("ObjectInfo").outputs["Random"]; o = M.n("VectorMath", {0: M.obj(), 1: M.n("CombineXYZ", {0: M.math("MULTIPLY", rnd, 11.0)})}, operation="ADD").outputs[0]
+    n = M.math("ADD", M.math("MULTIPLY", M.noise(o, 5, 6, 0.62, 0.5), 0.6), M.math("MULTIPLY", M.noise(o, 34, 7, 0.7), 0.4)); k = len(inside) - 1
+    col = M.ramp(n, [(0.36 + 0.28 * i / k, c) for i, c in enumerate(inside)]); fibre = M.noise(M.scaled(o, (1, 5, 5)), 6, 6, 0.65, 0.6)
+    col = M.mix(M.math("MULTIPLY", M.ramp(fibre, [(0.45, 0.0), (0.7, 1.0)]), 0.35), col, inside[0])
+    if rind: col = M.mix(M.attr("outer").outputs["Fac"], col, M.mix(M.noise(o, 9, 6, 0.65, 0.6), *rind))
+    if sauce: col = M.mix(M.math("MULTIPLY", M.ramp(M.noise(o, 3, 5), [(0.44, 0.0), (0.68, 1.0)]), samt), col, sauce)
+    b = M.bump(M.noise(o, 40, 8, 0.72), 0.012 * grainy * 2, 0.8); b = M.bump(fibre, 0.010, 0.5, b)
+    return M.out(M.principled(base=col, rough=0.40, normal=b, sss=sss, sss_r=r, sss_s=0.06, coat=coat, coat_rough=0.16))
+
+
+
+def pepper_flesh(col):
+    """Bell pepper wall: taut skin outside, paler watery flesh and white ribs inside."""
+    M = Mat("bellpep"); o = M.obj(); side = M.attr("outer").outputs["Fac"]; n = M.noise(o, 6, 6, 0.6, 0.4)
+    skin = M.ramp(n, [(0.30, col[0]), (0.52, col[1]), (0.72, col[2])]); pale = tuple(min(0.85, c * 1.05 + 0.035) for c in col[2]); inside = M.mix(M.noise(M.scaled(o, (1.5, 6, 6)), 6, 6, 0.65, 0.7), pale, tuple(min(0.9, c * 1.1 + 0.10) for c in col[2]))
+    c = M.mix(side, inside, skin); b = M.bump(M.noise(o, 22, 7, 0.66), 0.008, 0.7)
+    return M.out(M.principled(base=c, rough=M.mix(side, (0.48,) * 3, (0.24,) * 3), normal=b, sss=0.30, sss_r=(1, 0.5, 0.2), sss_s=0.05, coat=M.math("MULTIPLY", side, 0.7), coat_rough=0.12))
+
+
+def pepper_strip(mat, seed=0, L_=0.44):
+    """Hand-cut strip of pepper wall, 4 mm thick, curved like the fruit it came from."""
+    r = random.Random(seed * 3 + 1); W, T, arc = r.uniform(0.085, 0.14), r.uniform(0.032, 0.046), r.uniform(0.7, 1.7); nx, sec = 40, 28; L_ *= r.uniform(0.75, 1.15); V, F, O = [], [], []
+    for i in range(nx):
+        u = i / (nx - 1) - 0.5; a = u * arc; w = W * (1 + 0.16 * noise.noise(Vector((u * 5, seed, 0)))) * (1 - 0.35 * abs(2 * u) ** 6); t = T * (1 + 0.18 * noise.noise(Vector((u * 6, 5, seed)))) * (1 - 0.3 * abs(2 * u) ** 8)
+        x, z = L_ / arc * math.sin(a), L_ / arc * (math.cos(a) - 1); tw = 0.5 * noise.noise(Vector((u * 1.6, 9, seed)))
+        for j in range(sec):
+            b = 2 * math.pi * j / sec; cy, cz = math.copysign(abs(math.cos(b)) ** 0.35, math.cos(b)), math.copysign(abs(math.sin(b)) ** 0.45, math.sin(b)); y, h = w / 2 * cy, t / 2 * cz + 0.018 * (1 - cy * cy)
+            V.append((x + math.sin(a) * h, y * math.cos(tw) - h * math.sin(tw), z + math.cos(a) * (h * math.cos(tw) + y * math.sin(tw)))); O.append(1.0 if cz > 0.75 else 0.0)
+    F = [(i * sec + j, i * sec + (j + 1) % sec, (i + 1) * sec + (j + 1) % sec, (i + 1) * sec + j) for i in range(nx - 1) for j in range(sec)] + [tuple(reversed(range(sec))), tuple(range((nx - 1) * sec, nx * sec))]
+    ob = mesh_obj("pepper", V, F, mat); ob.data.attributes.new("outer", "FLOAT", "POINT").data.foreach_set("value", O); return lump(ob, [(0.010, 5), (0.004, 14)], seed)
+
+
+def bits(pot, n=70, seed=11, green=True):
+    """What is always floating in a real sauce: minced garlic and onion, cracked pepper, a little green."""
+    t = pot.tree(); mk = lambda nm, c, r, sq: pebble(nm, food(nm, c, 9, 0.45, (30, 0.006), 0.1, coat=0.2), r, 0.5, 3, 2, sq)
+    sprinkle("mince", mk("mince", [(0.52, 0.34, 0.12), (0.72, 0.54, 0.26)], 0.017, (1.3, 0.9, 0.5)), n, pot.R * 0.97, t, seed, lift=0.002)
+    sprinkle("crack", mk("crack", [(0.010, 0.006, 0.004), (0.045, 0.028, 0.018)], 0.0085, (1.2, 0.9, 0.7)), int(n * 1.3), pot.R * 0.97, t, seed + 1, lift=0.002)
+    if green: sprinkle("herb", mk("herb", [(0.030, 0.085, 0.010), (0.080, 0.17, 0.025)], 0.014, (1.7, 0.8, 0.2)), int(n * 0.6), pot.R * 0.95, t, seed + 2, lift=0.003)

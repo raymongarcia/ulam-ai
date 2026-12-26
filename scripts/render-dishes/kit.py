@@ -532,7 +532,7 @@ def adobo_skin():
 
 def sauce_mat(name, deep, thin, rough=0.045, bump=0.01, thickness=0.12, fleck=None):
     """Opaque reduced sauce: colour lightens where the attribute 'thin' says it is a film."""
-    M = Mat(name); p = M.pos()
+    M = Mat(name); M.m["sauce"] = 1; p = M.pos()
     t = M.attr("thin").outputs["Fac"]
     n = M.noise(p, 3.0, 5, 0.6, 0.8)
     col = M.mix(M.math("ADD", M.math("MULTIPLY", n, 0.35), t, True), deep, thin)
@@ -571,7 +571,7 @@ def ceramic(name, col, rim=None, z=0.0, speck=0.0, rough=0.16, rim_h=0.05, rim_r
 
 def leaf_mat(name, dark, light, rough=0.35, vein=(0.35, 0.42, 0.16), veins=26.0, trans=0.25, dry=0.0, sheen=0.2):
     """Leaves use UVs: u along the midrib, v across (0.5 = midrib)."""
-    M = Mat(name); uv = M.n("TexCoord").outputs["UV"]
+    M = Mat(name); M.m["leaf"] = 1; uv = M.n("TexCoord").outputs["UV"]
     s = M.n("SeparateXYZ", {0: uv}); u, v = s.outputs[0], s.outputs[1]
     d = M.math("ABSOLUTE", M.math("SUBTRACT", v, 0.5))
     phase = M.math("SUBTRACT", M.math("MULTIPLY", u, veins), M.math("MULTIPLY", d, veins * 0.8))
@@ -966,3 +966,97 @@ def glide(ob, a, b, frames, attr="location"):
         t = (f - 1) / (frames - 1); e = 0.7 * t + 0.3 * (t * t * (3 - 2 * t))
         setattr(ob, attr, Vector(a).lerp(Vector(b), e)); ob.keyframe_insert(attr, frame=f)
     setattr(ob, attr, b); ob.keyframe_insert(attr, frame=frames)
+
+
+# ---------------------------------------------------------------- real-world surface
+# Tableware, glass, set dressing and things that truly are glossy keep the finish they were given.
+SMOOTH = ("cup_", "stoneware", "enamel", "celadon", "glass", "table", "board", "iron", "oil", "steam", "backdrop", "bulb", "spark", "eye",
+          "flan", "milk", "yolk", "grate", "tray", "coal", "stick", "terracotta", "citrus_face", "caramel")
+MEATY = ("pork", "belly", "bbq", "bstk", "tapa", "shred", "ground", "sis", "pk", "talong", "ham_face")
+# Firm, moist flesh: tight surface and an even juicy sheen. Loose texture here reads as fluff.
+FIRM = ("fish_", "daing", "ckn", "adobo_skin", "pork", "belly", "bbq", "bstk", "tapa", "shrimp", "ham_face", "shred")
+SKIN = ("ckn", "adobo_skin")  # poultry skin: follicles and fine wrinkles, no fibre
+
+
+def weather(amount=1.0):
+    """Give every food surface the detail a close photograph shows: pores, fibres and blotches down to half a
+    millimetre, darker crevices, and wetness in patches instead of an even clear coat."""
+    for m in bpy.data.materials:
+        if not m.use_nodes or m.name.startswith(SMOOTH) or m.get("weathered"): continue
+        K = Mat.__new__(Mat); K.m, K.t = m, m.node_tree; m["weathered"] = 1
+        src = lambda s: s.links[0].from_socket if s.links else (tuple(s.default_value) if hasattr(s.default_value, "__len__") else s.default_value)
+        for b in [n for n in K.t.nodes if n.type == "BSDF_PRINCIPLED"]:
+            i = b.inputs; sauce = bool(m.get("sauce")); meaty = m.name.startswith(MEATY); leaf_ = m.get("leaf"); saucy = bool(m.get("saucy")) or m.name.startswith(SKIN + ("bellpep", "bstk", "tapa", "gabi", "shrimp", "tom_", "tomato", "fish_silver", "turon_wrap", "smac", "mac", "mcore", "miki", "cherry", "grape", "peach", "pine", "nata"))
+            rnd = K.n("ObjectInfo").outputs["Random"]
+            o = K.n("VectorMath", {0: K.pos() if sauce else K.obj(), 1: K.n("CombineXYZ", {0: K.math("MULTIPLY", rnd, 0.0 if sauce else 13.0), 1: K.math("MULTIPLY", rnd, 0.0 if sauce else 7.0)})}, operation="ADD").outputs[0]
+            fine, mid = K.noise(o, 44, 8, 0.70, 0.25), K.noise(o, 12, 7, 0.64, 0.7)
+            span = lambda v, lo, hi, a=0.33, c=0.67: K.n("MapRange", {"Value": v, "From Min": a, "From Max": c, "To Min": 1 + (lo - 1) * amount, "To Max": 1 + (hi - 1) * amount}).outputs[0]
+            tone = K.math("MULTIPLY", span(fine, 0.80, 1.14) if not sauce else span(fine, 0.94, 1.05), span(mid, 0.80, 1.12) if not sauce else span(mid, 0.80, 1.16))
+            height = K.math("ADD", K.math("MULTIPLY", fine, 0.55), K.math("MULTIPLY", mid, 0.60))
+            if meaty:
+                fib = K.noise(K.scaled(o, (1.3, 10, 10)), 6.5, 8, 0.72, 0.5); tone = K.math("MULTIPLY", tone, span(fib, 0.66, 1.22)); height = K.math("ADD", height, K.math("MULTIPLY", fib, 1.1))
+            if m.name.startswith(SKIN):
+                pore = K.ramp(K.voronoi(o, 27), [(0.0, 1.0), (0.30, 0.0)]); wr = K.noise(K.scaled(o, (1.0, 3.2, 3.2)), 9, 6, 0.62, 1.2)
+                height = K.math("ADD", K.math("MULTIPLY", pore, 0.40), K.math("ADD", K.math("MULTIPLY", wr, 0.75), K.math("MULTIPLY", fine, 0.25))); tone = K.math("MULTIPLY", span(mid, 0.62 if m.name.startswith("adobo") else 0.74, 1.24 if m.name.startswith("adobo") else 1.14), span(wr, 0.88, 1.08))
+            if not sauce: tone = K.math("MULTIPLY", tone, span(K.n("NewGeometry").outputs["Pointiness"], 0.60, 1.14, 0.43, 0.56))
+            base0 = src(i["Base Color"]); K.put(i["Base Color"], K.mix(1.0, base0, tone, "MULTIPLY"))
+            if m.name.startswith("fish_silver"): height = K.math("MULTIPLY", height, 0.25)
+            if m.name.startswith(("smac", "mac", "miki")):  # boiled pasta is smooth: only the dressing varies
+                tone = span(mid, 0.93, 1.05); height = K.math("MULTIPLY", mid, 0.25); K.put(i["Base Color"], K.mix(1.0, base0, tone, "MULTIPLY"))
+            wet = K.ramp(K.noise(o, 3.4, 5, 0.6, 0.8), [(0.47, 0.0), (0.60, 1.0)]); r0 = src(i["Roughness"])
+            if m.get("firm") or m.name.startswith(FIRM):
+                skin = m.name.startswith(SKIN); fish_ = m.name.startswith(("fish_", "daing"))
+                tone = K.math("MULTIPLY", span(fine, 0.94, 1.05), span(mid, 0.84, 1.12)); tone = K.math("MULTIPLY", tone, span(K.n("NewGeometry").outputs["Pointiness"], 0.72, 1.10, 0.43, 0.56))
+                K.put(i["Base Color"], K.mix(1.0, base0, tone, "MULTIPLY")); pore = K.ramp(K.voronoi(o, 27), [(0.0, 1.0), (0.26, 0.0)])
+                h = K.math("ADD", K.math("MULTIPLY", fine, 0.22), K.math("MULTIPLY", pore if skin else mid, 0.45)); nor = K.bump(h, 0.0055, 0.8, src(i["Normal"]) if i["Normal"].links else None); K.put(i["Normal"], nor)
+                r0 = src(i["Roughness"]); K.put(i["Roughness"], K.math("MAXIMUM", K.math("ADD", r0, K.math("MULTIPLY", K.math("SUBTRACT", mid, 0.42), 0.30)), 0.26))
+                film = K.ramp(K.noise(o, 2.8, 4, 0.55, 0.5), [(0.36, 0.35), (0.62, 0.85)]); K.put(i["Coat Weight"], K.math("MULTIPLY", film, 0.75 if m.get("saucy") or skin else 0.60)); i["Coat Roughness"].default_value = 0.23
+                K.put(i["Coat Normal"], K.bump(K.math("ADD", K.math("MULTIPLY", mid, 0.7), K.math("MULTIPLY", fine, 0.15)), 0.010, 0.7)); i["Specular IOR Level"].default_value = 0.48; continue
+            if sauce:
+                K.put(i["Roughness"], K.math("ADD", K.math("MULTIPLY", mid, 0.08), 0.075)); i["Coat Weight"].default_value = 0.0; i["Specular IOR Level"].default_value = 0.42
+                nor = K.bump(mid, 0.0035, 0.5, src(i["Normal"]) if i["Normal"].links else None); K.put(i["Normal"], nor); continue
+            dry = K.math("ADD", r0, K.math("ADD", 0.14 if leaf_ else 0.0 if saucy else 0.17, K.math("MULTIPLY", K.math("SUBTRACT", fine, 0.5), 0.45)), True)
+            damp = K.math("ADD", r0, K.math("MULTIPLY", K.math("SUBTRACT", fine, 0.35), 0.35), True)
+            K.put(i["Roughness"], K.math("MAXIMUM", K.n("MapRange", {"Value": wet, "To Min": dry, "To Max": damp}), 0.20))
+            K.put(i["Coat Weight"], K.math("MULTIPLY", K.math("MULTIPLY", src(i["Coat Weight"]), wet if not saucy else K.math("ADD", K.math("MULTIPLY", wet, 0.5), 0.5)), 1.0 if saucy else 0.42)); i["Coat Roughness"].default_value = 0.17 if saucy else 0.22
+            K.put(i["Subsurface Weight"], K.math("MULTIPLY", src(i["Subsurface Weight"]), 0.55)); i["Specular IOR Level"].default_value = 0.40
+            nor = K.bump(height, (0.022 if meaty else 0.013) * amount, 0.9, src(i["Normal"]) if i["Normal"].links else None); K.put(i["Normal"], nor)
+            # the film of sauce or broth on wet food fills the pores, so it is smoother than the surface beneath
+            K.put(i["Coat Normal"], K.bump(mid, 0.012, 0.7) if saucy else nor)
+
+
+# ---------------------------------------------------------------- knife-cut chunks and muscle
+def cut(mat, r=(0.17, 0.15, 0.14), cuts=4, seed=0, keep=0.62, grain=0.0, rough=0.012):
+    """A knife-cut chunk: starts as the whole round vegetable or muscle and loses flat slices, so one side stays
+    curved like the outside and the rest are flat faces with real edges. grain > 0 adds muscle fibre along X."""
+    rg = random.Random(seed * 13 + 5); bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=5, radius=1.0); ob = bpy.context.active_object; ob.name = "cut"
+    ob.data.materials.append(mat); ob.data.shade_smooth(); planes = []
+    base = [Vector((0, 0, -1)), Vector((1, 0.1, 0.1)), Vector((-1, 0.2, 0)), Vector((0.1, 1, 0.1)), Vector((0, -1, 0.2)), Vector((0.1, 0, 1))]
+    for b in base[:cuts]: planes.append(((b + Vector([rg.uniform(-0.28, 0.28) for _ in range(3)])).normalized(), rg.uniform(keep - 0.10, keep + 0.10)))
+    outer = []
+    for v in ob.data.vertices:
+        c = v.co.copy(); hit = False
+        for n, d in planes:
+            k = c.dot(n) - d
+            if k > 0: c -= n * k; hit = True
+        outer.append(0.0 if hit else 1.0); v.co = Vector((c.x * r[0], c.y * r[1], c.z * r[2])) * rg.uniform(1, 1)
+    s = rg.uniform(0.86, 1.14); ob.data.transform(Matrix.Scale(s, 4)); a = ob.data.attributes.new("outer", "FLOAT", "POINT"); a.data.foreach_set("value", outer)
+    lump(ob, [(rough, 3.5), (rough * 0.7, 9), (0.004, 24), (0.0025, 48)], seed)
+    if grain: lump(ob, [(grain, 12.0, (0.25, 2.2, 2.2)), (grain * 0.6, 22.0, (0.2, 2.2, 2.2))], seed + 3)
+    return ob
+
+
+def muscle(name, dark, mid, light, fat=0.25, sauce=None, samt=0.35):
+    """Tender cooked meat: firm and dense. Fine tight grain along X that wanders a little, a few splits between the
+    muscle bundles, soft marbling, and a juicy surface."""
+    M = Mat(name); M.m["saucy"] = 1 if sauce else 0; M.m["firm"] = 1; rnd = M.n("ObjectInfo").outputs["Random"]
+    o = M.n("VectorMath", {0: M.obj(), 1: M.n("CombineXYZ", {0: M.math("MULTIPLY", rnd, 9.0), 1: M.math("MULTIPLY", rnd, 21.0)})}, operation="ADD").outputs[0]
+    bend = M.n("VectorMath", {0: M.n("TexNoise", {"Vector": o, "Scale": 1.7, "Detail": 2.0}).outputs[1], 1: (0.10, 0.10, 0.10)}, operation="MULTIPLY").outputs[0]; g = M.n("VectorMath", {0: o, 1: bend}, operation="ADD").outputs[0]
+    grain = M.noise(M.scaled(g, (0.8, 17, 17)), 3.4, 5, 0.55, 0.15); broad = M.noise(o, 3.2, 4, 0.55, 0.6)
+    split = M.ramp(M.math("ABSOLUTE", M.math("SUBTRACT", M.noise(M.scaled(g, (0.3, 3.4, 1.5)), 2.6, 3, 0.5, 0.4), 0.5)), [(0.0, 1.0), (0.016, 0.0)]); split = M.math("MULTIPLY", split, M.ramp(broad, [(0.48, 0.0), (0.62, 1.0)]))
+    col = M.ramp(M.math("ADD", M.math("MULTIPLY", broad, 0.52), M.math("MULTIPLY", grain, 0.48)), [(0.36, dark), (0.52, mid), (0.70, light)])
+    col = M.mix(M.math("MULTIPLY", split, 0.40), col, tuple(c * 0.5 for c in dark))
+    marb = M.ramp(M.noise(M.scaled(g, (0.7, 3.4, 3.4)), 2.6, 5, 0.6, 1.0), [(0.62, 0.0), (0.68, 1.0)]); col = M.mix(M.math("MULTIPLY", marb, fat), col, (0.62, 0.42, 0.24))
+    if sauce: col = M.mix(M.math("MULTIPLY", M.ramp(M.noise(o, 2.6, 4), [(0.42, 0.0), (0.64, 1.0)]), samt), col, sauce)
+    b = M.bump(grain, 0.0125, 0.9); b = M.bump(M.math("SUBTRACT", 1.0, split), 0.010, 0.8, b); b = M.bump(broad, 0.020, 0.5, b)
+    return M.out(M.principled(base=col, rough=0.36, normal=b, sss=0.12, sss_r=(1, 0.40, 0.22), sss_s=0.05, coat=0.75, coat_rough=0.24))

@@ -116,6 +116,7 @@ if __name__ == "__main__":
     a = sys.argv[sys.argv.index("--") + 1:]
     reset(4); build(); light(); stage("setting")
     camera((1.9, -4.6, 3.55), (0.22, -0.05, 1.08), 66, 5.6, (0.35, -0.55, 1.22))
+    weather()
     use_device(a[1]); quality(int(a[2]), (int(a[3]), int(a[3])))
     bpy.ops.wm.save_as_mainfile(filepath=os.path.splitext(a[0])[0] + ".blend", compress=False)
     render(a[0]); stage("rendered")

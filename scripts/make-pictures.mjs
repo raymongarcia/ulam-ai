@@ -50,7 +50,9 @@ console.log(`Pictures: ${jobs.length} made for ${ids.length} dishes`);
 
 if (process.argv.includes("--icons")) {
   mkdirSync("public/icons", { recursive: true });
-  const bowl = (size) => sharp(`${SOURCE}/chicken-adobo.jpg`).extract({ left: 260, top: 420, width: 720, height: 720 }).resize(size, size).png({ palette: true });
+  // Renders differ in size, so crop from a fixed 1200px copy.
+  const adobo = await sharp(`${SOURCE}/chicken-adobo.jpg`).resize(1200, 1200).png().toBuffer();
+  const bowl = (size) => sharp(adobo).extract({ left: 260, top: 420, width: 720, height: 720 }).resize(size, size).png({ palette: true });
   await bowl(192).toFile("src/app/icon.png");
   await bowl(180).toFile("src/app/apple-icon.png");
   await bowl(192).toFile("public/icons/icon-192.png");
