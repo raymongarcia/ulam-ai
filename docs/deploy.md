@@ -5,18 +5,39 @@ After the one-time setup, every merge to `master` goes live by itself.
 
 ## One-time setup (about 20 minutes)
 
-1. **Create a Cloudflare account** at <https://dash.cloudflare.com/sign-up>. The free plan is enough. Read the
-   agreement you accept, and check it allows a site that earns money.
-2. **Create the Worker from GitHub.** Go to **Workers & Pages → Create → Import a repository**, connect GitHub,
-   and pick `ulam-ai`. Name it exactly `anong-ulam`: it must match `name` in `wrangler.jsonc` or the build fails.
-3. **Set the commands.**
-   - Build command: `npm test && npm run build`
-   - Deploy command: `npx wrangler deploy`
-   - Production branch: `master`
-4. **Add a build variable** (under the build settings, not the runtime ones):
-   `NEXT_PUBLIC_SITE_URL` = the address people will use, such as `https://anong-ulam.YOUR-NAME.workers.dev`.
-   Shared links and their pictures use it. The build stops with a message if it is missing.
-5. **Deploy**, then open the address and try it on a phone.
+**First, merge the pull requests** so `master` has `wrangler.jsonc`. Without it, Cloudflare builds the old app.
+
+### 1. Create the Worker from GitHub
+
+1. Sign in or sign up at <https://dash.cloudflare.com>. The free plan is enough. Read the agreement you accept,
+   and check it allows a site that earns money.
+2. Open **Workers & Pages**: <https://dash.cloudflare.com/?to=/:account/workers-and-pages>
+3. Select **Create application**, then **GitHub**.
+4. GitHub asks you to authorize and install **Cloudflare Workers and Pages**. Allow it for `ulam-ai`.
+5. Pick `ulam-ai` from the list.
+6. Fill in the project screen, then select **Save and Deploy**:
+
+   | Field | Value |
+   | --- | --- |
+   | Name | `anong-ulam` (exactly this, or the build fails) |
+   | Git branch | `master` |
+   | Build command | `npm test && npm run build` |
+   | Deploy command | `npx wrangler deploy` |
+   | Anything else | leave as it is |
+
+7. When it finishes, open the address it shows, ending in `.workers.dev`, and try it on a phone.
+
+**`ulam-ai` is not in the list?** Open <https://github.com/settings/installations>, select **Configure** next to
+Cloudflare Workers and Pages, and add `ulam-ai` under **Repository access**. If your account is missing altogether,
+select **Add GitHub account** in Cloudflare.
+
+### 2. Tell the site its address
+
+Link previews and the sitemap need the full address, which you only know after the first deploy.
+
+1. In the Worker, open **Settings → Build → Build variables and secrets**.
+2. Add `NEXT_PUBLIC_SITE_URL` with the address, such as `https://anong-ulam.YOUR-NAME.workers.dev`.
+3. Run the build again.
 
 ## Your own domain
 

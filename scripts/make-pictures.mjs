@@ -6,9 +6,9 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import sharp from "sharp";
 
+// The first deploy is what gives the site its address, so this warns instead of stopping the build.
 if ((process.env.CI || process.env.WORKERS_CI) && !process.env.NEXT_PUBLIC_SITE_URL) {
-  console.error("NEXT_PUBLIC_SITE_URL is not set, so shared links would point nowhere. Set it in the host's build variables.");
-  process.exit(1);
+  console.warn("NEXT_PUBLIC_SITE_URL is not set: link previews and the sitemap will not work until it is. See docs/deploy.md.");
 }
 
 const WIDTHS = [160, 400, 800, 1080];
