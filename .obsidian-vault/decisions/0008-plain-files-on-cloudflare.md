@@ -22,5 +22,6 @@ The app needs a public address. The user plans to earn from it within months, an
 - Any static host works, so moving is cheap.
 - No server features: no route handlers that read requests, redirects, or on-demand images. A backend would live elsewhere, as Supabase does (ADR 0004).
 - A dish added only in the database has no page until the site is rebuilt with it in `src/data/`. Its shared link opens the app instead.
+- Cloudflare's static files ignore requests for part of a file (checked on the live site, 2026-12-26). iPhones need that for video, so `FeedVideo.tsx` falls back to downloading the whole reel.
 - `NEXT_PUBLIC_SITE_URL` must be set where the site is built, after the first deploy gives the address. Until then the build warns, and link previews do not work.
 - Not confirmed by Cloudflare staff: that the free plan may be used commercially, and that it covers the 3.4 MB video.

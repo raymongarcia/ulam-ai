@@ -20,7 +20,7 @@
 
 Update this section every time you return after a break. Thirty seconds here saves five minutes of re-orientation.
 
-Last updated: 2026-12-26 (launch pack built on `feat/launch-pack`; not deployed yet)
+Last updated: 2026-12-26 (live on Cloudflare Workers)
 
 ### Built
 
@@ -53,7 +53,7 @@ Last updated: 2026-12-26 (launch pack built on `feat/launch-pack`; not deployed 
 
 ### In progress
 
-- **Deploying:** the user needs a Cloudflare account and a contact for the About page (`CONTACT` in `src/lib/site.ts`). Steps in `docs/deploy.md`.
+- **Live since 2026-12-26** on Cloudflare Workers; every merge to `master` deploys. Still to do: set `NEXT_PUBLIC_SITE_URL` (link previews need it), add the Facebook page as `CONTACT` in `src/lib/site.ts`, and try the video on an iPhone. Steps in `docs/deploy.md`.
 
 - **Waiting on the user:** create the Supabase project, run the migration and seed, add `.env.local` (`docs/database.md`). Not yet tried against a real Supabase project.
 
