@@ -48,11 +48,11 @@ Last updated: 2026-12-26 (launch pack built on `feat/launch-pack`; not deployed 
 - Realistic renders (branch `feat/realistic-ulam`, ADR 0006): all 46 dishes show their own Blender render in the feed, recipe dialog, Saved, Listahan and Planner. Files in `public/dish-renders/`, ids in `src/data/dish-renders.json`, generator in `scripts/render-dishes/` (`menu.py` holds 42 dishes; adobo, lumpia, BBQ and sinigang have their own files). Verified: tsc, lint of `src` and `scripts`, 38 tests, `next build`, and headless Edge (all 46 seen in the feed with the right picture; Planner cards; no console errors).
 - Opening video (branch `feat/realistic-ulam`, ADR 0007): `FeedVideo.tsx` is the first feed card. Uses the real reel, 3.4 MB at 720x1280. Verified: a 23-point headless Edge run (autoplay, tap for sound, pause off-screen, reduced motion, taste profile untouched by the video).
 
-- Launch pack (branch `feat/launch-pack`, ADR 0008): builds as plain files; a page per dish at `/ulam/<id>` with link preview and recipe data; Share on feed cards, recipes and Listahan; installable; `/about` with privacy; sitemap and robots. Verified: tsc, lint (now clean), 49 tests, `npm run build`, and headless Edge on the built files (19 launch checks, 22 of the 23 video checks; the last expected an old drawing and is corrected).
+- Launch pack (branch `feat/launch-pack`, ADR 0008): builds as plain files; a page per dish at `/ulam/<id>` with link preview and recipe data; Share on feed cards, recipes and Listahan; installable; `/about` with privacy; sitemap and robots. Verified: tsc, lint (now clean), 54 tests, `npm run build`, and headless Edge on the built files (launch, video and Planner checks).
+- Prices (same branch): meat, fish and vegetables follow averages of DA price monitoring from December 2026, approved by the user on 2026-12-26; the rest are labelled "Estimate" (`market` in `src/data/ingredients.ts`). All dish costs are calculated by `dishCost()`, which converts tbsp and cloves; no costs are typed by hand.
 
 ### In progress
 
-- **Prices:** many are too low (beef, shrimp, pork most of all). Corrected figures are waiting for the user's approval.
 - **Deploying:** the user needs a Cloudflare account and a contact for the About page (`CONTACT` in `src/lib/site.ts`). Steps in `docs/deploy.md`.
 
 - **Waiting on the user:** create the Supabase project, run the migration and seed, add `.env.local` (`docs/database.md`). Not yet tried against a real Supabase project.

@@ -38,6 +38,8 @@ After the one-time setup, every merge to `master` goes live by itself.
 
 - **A bad version went live:** in the Worker, open **Deployments** and roll back to the previous one.
 - **Moving to another host:** run `npm run build` and upload `out/`. Nothing in the app depends on Cloudflare.
+  Build on Linux or in the host's own build if you can: on Windows, Next 16.4 misnames a few preload files. Pages
+  still open, only slightly slower, with 404s in the console.
 
 ## Trying the built site on your computer
 

@@ -33,6 +33,11 @@ export default function AboutPage() {
           Costs are for planning. Prices differ between markets and change every week, so check your own palengke before
           you budget.
         </p>
+        <p>
+          Meat, fish and most vegetables use published averages of Department of Agriculture price monitoring from
+          December 2026. Prices per piece or bundle are worked out from the price per kilo. Canned, bottled and packed
+          goods are our own estimates.
+        </p>
       </section>
 
       <section>

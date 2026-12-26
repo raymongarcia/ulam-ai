@@ -57,8 +57,8 @@ describe("database", () => {
     expect(fromDb.ingredientById.hamon.lastUpdated).toBe("2027-01-15");
     const ham = fromDb.dishById["pineapple-glazed-ham"];
     expect(ham.estimatedTotalCost).toBe(builtInCatalogue.dishById["pineapple-glazed-ham"].estimatedTotalCost + 50);
-    // Hand-priced dishes keep their cost.
-    expect(fromDb.dishById["chicken-adobo"].estimatedTotalCost).toBe(240);
+    // Dishes without the repriced ingredient keep their cost.
+    expect(fromDb.dishById["chicken-adobo"].estimatedTotalCost).toBe(builtInCatalogue.dishById["chicken-adobo"].estimatedTotalCost);
     await db.exec("delete from public.prices where market = 'Test'");
   });
 

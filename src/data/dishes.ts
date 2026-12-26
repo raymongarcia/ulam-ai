@@ -14,9 +14,8 @@ const priced = (inputs: DishInput[]): Recipe[] =>
     estimatedTotalCost: dishCost(dish.ingredients, ingredientById),
   }));
 
-// The first five dishes. Their costs were set by hand and their quantities mix
-// kitchen units (tbsp, cloves), so they are not priced from the list.
-const everydayRecipes: Recipe[] = [
+// The first five dishes. Their quantities mix in kitchen units (tbsp, cloves).
+const everydayRecipes: Recipe[] = priced([
   {
     id: "chicken-adobo",
     tags: ["chicken", "ulam-classic"],
@@ -28,7 +27,6 @@ const everydayRecipes: Recipe[] = [
     prepMinutes: 15,
     cookMinutes: 30,
     difficulty: "Easy",
-    estimatedTotalCost: 240,
     ingredients: [
       { ingredientId: "chicken", quantity: 1, unit: "kg" },
       { ingredientId: "soy-sauce", quantity: 3, unit: "tbsp" },
@@ -59,7 +57,6 @@ const everydayRecipes: Recipe[] = [
     prepMinutes: 10,
     cookMinutes: 15,
     difficulty: "Easy",
-    estimatedTotalCost: 110,
     ingredients: [
       { ingredientId: "sardines", quantity: 2, unit: "cans" },
       { ingredientId: "tomato", quantity: 2, unit: "pcs" },
@@ -90,7 +87,6 @@ const everydayRecipes: Recipe[] = [
     prepMinutes: 15,
     cookMinutes: 20,
     difficulty: "Easy",
-    estimatedTotalCost: 95,
     ingredients: [
       { ingredientId: "eggplant", quantity: 2, unit: "pcs" },
       { ingredientId: "egg", quantity: 3, unit: "pcs" },
@@ -121,7 +117,6 @@ const everydayRecipes: Recipe[] = [
     prepMinutes: 15,
     cookMinutes: 25,
     difficulty: "Moderate",
-    estimatedTotalCost: 150,
     ingredients: [
       { ingredientId: "tofu", quantity: 2, unit: "blocks" },
       { ingredientId: "soy-sauce", quantity: 2, unit: "tbsp" },
@@ -152,7 +147,6 @@ const everydayRecipes: Recipe[] = [
     prepMinutes: 20,
     cookMinutes: 25,
     difficulty: "Moderate",
-    estimatedTotalCost: 260,
     ingredients: [
       { ingredientId: "squash", quantity: 1, unit: "pc" },
       { ingredientId: "shrimp", quantity: 0.5, unit: "kg" },
@@ -172,7 +166,7 @@ const everydayRecipes: Recipe[] = [
       "Use a bit of fish sauce to deepen the savory notes.",
     ],
   },
-];
+]);
 
 // Holiday dishes (Noche Buena and Media Noche).
 const holidayRecipes: Recipe[] = priced([

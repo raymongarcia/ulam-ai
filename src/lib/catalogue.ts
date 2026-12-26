@@ -1,3 +1,4 @@
+import { singular } from "./shopping";
 import type { Ingredient, Recipe, RecipeIngredient } from "./types";
 
 /**
@@ -15,18 +16,16 @@ export type Catalogue = {
   source: "database" | "built-in";
 };
 
-/** A dish's cost from the market price list: price × quantity, summed. */
-export function dishCost(
-  ingredients: RecipeIngredient[],
-  ingredientById: Record<string, Ingredient>,
-): number {
-  return Math.round(
-    ingredients.reduce(
-      (total, item) => total + (ingredientById[item.ingredientId]?.estimatedPrice ?? 0) * item.quantity,
-      0,
-    ),
-  );
-}
+/** How much of the market unit one kitchen unit uses: about 25 tbsp to a bottle, 10 cloves to a head. */
+export const KITCHEN_UNITS: Record<string, number> = { tbsp: 1 / 25, clove: 1 / 10 };
+
+/** What one line of a recipe costs. Prices are per market unit, so tbsp and cloves are converted first. */
+export const itemCost = (item: RecipeIngredient, ingredientById: Record<string, Ingredient>): number =>
+  (ingredientById[item.ingredientId]?.estimatedPrice ?? 0) * item.quantity * (KITCHEN_UNITS[singular(item.unit)] ?? 1);
+
+/** A dish's cost from the market price list, summed over its ingredients. */
+export const dishCost = (ingredients: RecipeIngredient[], ingredientById: Record<string, Ingredient>): number =>
+  Math.round(ingredients.reduce((total, item) => total + itemCost(item, ingredientById), 0));
 
 export function buildCatalogue(
   ingredients: Ingredient[],
