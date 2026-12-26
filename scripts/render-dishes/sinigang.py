@@ -35,8 +35,8 @@ def pork_mat():
 
 def pork(mat, seed):
     r = random.Random(seed)
-    ob = block("pork", r.uniform(0.30, 0.38), r.uniform(0.22, 0.27), r.uniform(0.22, 0.24), mat)
-    return lump(ob, [(0.085, 2.2), (0.030, 5.5), (0.012, 12, (0.5, 2, 2))], seed)
+    ob = block("pork", r.uniform(0.27, 0.34), r.uniform(0.20, 0.25), r.uniform(0.21, 0.24), mat, 9)
+    return lump(ob, [(0.050, 2.2), (0.030, 5.0, (0.5, 2.0, 2.0)), (0.017, 10, (0.35, 2.6, 2.6)), (0.006, 24)], seed)
 
 
 def eggplant_mats():
@@ -171,6 +171,7 @@ if __name__ == "__main__":
     a = sys.argv[sys.argv.index("--") + 1:]
     reset(3); build(); setting(); light(); stage("setting")
     camera((-0.3, -4.6, 4.5), (0.0, 0.18, 0.60), 64, 7.0, (0, -0.35, 0.72))
+    weather()
     use_device(a[1]); quality(int(a[2]), (int(a[3]), int(a[3])))
     if "steam" in a: steam_volume(os.path.join(os.path.dirname(ASSETS), "work", "steam"), 64, (0.1, 0.45, 0.60), 1.05, 2.0, 0.6)
     bpy.ops.wm.save_as_mainfile(filepath=os.path.splitext(a[0])[0] + ".blend", compress=False)

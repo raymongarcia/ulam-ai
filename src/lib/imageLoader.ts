@@ -9,5 +9,6 @@ export default function imageLoader({ src, width }: { src: string; width: number
   const render = /^\/dish-renders\/([a-z0-9-]+)\.jpg$/.exec(src);
   if (!render) return src;
   const best = RENDER_WIDTHS.find((candidate) => candidate >= width) ?? RENDER_WIDTHS[RENDER_WIDTHS.length - 1];
-  return `/pictures/${render[1]}-${best}.webp`;
+  const version = process.env.NEXT_PUBLIC_PICTURES_VERSION;
+  return `/pictures/${render[1]}-${best}.webp${version ? `?v=${version}` : ""}`;
 }

@@ -17,15 +17,15 @@ COCO, COCO2 = (0.66, 0.55, 0.35), (0.82, 0.74, 0.54)
 
 
 # shorthand for common cuts
-def potatoes(n, sauce=None, s=1.0): return many(n, cube(food("potato", POTATO, sauce=sauce, samt=0.8, coat=0.35), 0.18 * s, 0.16 * s, 0.14 * s, 7.0, 0.07))
-def carrots(n, sauce=None, s=1.0): return many(n, cube(food("carrot", CARROT, sauce=sauce, samt=0.6, coat=0.4), 0.15 * s, 0.13 * s, 0.12 * s, 7.0, 0.06))
+def potatoes(n, sauce=None, s=1.0): m = flesh_mat("potato", [(0.56, 0.37, 0.115), (0.72, 0.53, 0.205), (0.83, 0.67, 0.33)], None, 0.7, sauce, 0.32); return many(n, lambda i: cut(m, (0.215 * s, 0.19 * s, 0.175 * s), 4, i, 0.60), 6)
+def carrots(n, sauce=None, s=1.0): m = carrot_mat(sauce); return many(n, lambda i: carrot_cut(m, i, 0.118 * s, 0.25 * s), 6)
 def coins(n, R=0.13): m = food("coin", CARROT, coat=0.6); return many(n, lambda i: disc(m, m, R, 0.055, i))
-def peppers(n, col=RED, L_=0.46): m = food("pepper", col, 3, 0.16, (6, 0.005), 0.25, coat=0.9, cr=0.05); return many(n, lambda i: ribbon(m, L_, 0.12, 0.030, 1.3, 0.35, 0.03, i))
+def peppers(n, col=RED, L_=0.44): m = pepper_flesh(col); return many(n, lambda i: pepper_strip(m, i, L_), 6)
 def onions(n, L_=0.42): m = food("onion", ONION, 3, 0.22, (8, 0.004), 0.55, (1, 0.95, 0.8), 0.07, 0.6); return many(n, lambda i: ribbon(m, L_, 0.09, 0.022, 1.9, 0.2, 0.02, i, taper=0.6))
 def gingers(n): m = food("ginger", [(0.66, 0.47, 0.16), (0.80, 0.64, 0.30)], coat=0.4); return many(n, lambda i: stick(m, 0.30, 0.018, 0.03, i))
-def meat(n, col, w=0.24, d=0.20, h=0.17, sauce=None, samt=0.6): return many(n, cube(food("meat", col, 5, 0.34, (12, 0.022), 0.12, coat=0.55, sauce=sauce, samt=samt, stretch=(0.7, 2.2, 2.2)), w, d, h, 5, 0.09), 5)
+def meat(n, col, w=0.24, d=0.20, h=0.17, sauce=None, samt=0.6): m = muscle("muscle", *col, 0.30, sauce, samt * 0.6); return many(n, lambda i: cut(m, (w * 1.22, d * 1.22, h * 1.22), 6, i, 0.73, 0.006, 0.034), 6)
 def shreds(n, col=CHICK, L_=0.40): m = food("shred", col, 5, 0.42, (16, 0.02), 0.25, coat=0.3, stretch=(0.5, 3, 3)); return many(n, lambda i: ribbon(m, L_, 0.11, 0.055, 0.5, 0.3, 0.05, i, taper=0.4), 5)
-def sayotes(n): m = food("sayote", SAYOTE, 3, 0.2, (9, 0.006), 0.5, (0.8, 1, 0.5), 0.09, 0.7, 0.06); return many(n, cube(m, 0.27, 0.12, 0.11, 3.2))
+def sayotes(n): m = flesh_mat("sayote", [(0.42, 0.50, 0.19), (0.60, 0.66, 0.33), (0.72, 0.76, 0.46)], ((0.20, 0.32, 0.06), (0.36, 0.48, 0.13)), 0.4, None, 0, 0.4, 0.4, (0.8, 1, 0.5)); return many(n, lambda i: cut(m, (0.30, 0.17, 0.15), 3, i, 0.50), 5)
 def hotdogs(n): return many(n, lambda i: disc(food("hd_skin", [(0.50, 0.045, 0.018), (0.62, 0.080, 0.030)], coat=0.8), food("hd_face", [(0.66, 0.20, 0.115), (0.74, 0.28, 0.17)], 7, 0.3, coat=0.5), 0.098, 0.075, i))
 def sitaws(n, L_=0.6): m = glossy_veg("sitaw", (0.060, 0.165, 0.016), (0.12, 0.26, 0.030), 0.22, 0.006, 0.15); return many(n, lambda i: S.sitaw(m, i, L_), 6)
 def eggplants(n): a, b = S.eggplant_mats(); return many(n, lambda i: S.eggplant(a, b, i, 0.18, 0.12))
@@ -68,13 +68,13 @@ def _():
 
 @dish("ginataang-kalabasa", back="leaf")
 def _():
-    p = Pot("slate"); m = food("squash", SQUASH, 4, 0.36, (14, 0.014), 0.4, (1, 0.5, 0.1), 0.07, 0.4); sh = many(6, lambda i: shrimp(i, 1.0), 3)
-    p.fill([(many(17, cube(m, 0.21, 0.18, 0.16, 4)), 0.48)], "kalabasa", 0.20).pour(sauce_mat("kal_sauce", (0.74, 0.44, 0.13), (0.86, 0.66, 0.34), 0.09)); p.top(sh, "kalabasa_top", 0.62, 0.62); malunggay(p, 110)
+    p = Pot("slate"); m = flesh_mat("squash", [(0.62, 0.215, 0.010), (0.80, 0.33, 0.020), (0.88, 0.45, 0.055)], ((0.014, 0.042, 0.008), (0.075, 0.125, 0.026)), 0.6, (0.80, 0.58, 0.28), 0.25); sh = many(6, lambda i: shrimp(i, 1.0), 3)
+    p.fill([(many(17, lambda i: cut(m, (0.25, 0.21, 0.19), 6, i, 0.52), 6), 0.48)], "kalabasa", 0.20).pour(sauce_mat("kal_sauce", (0.74, 0.44, 0.13), (0.86, 0.66, 0.34), 0.09)); p.top(sh, "kalabasa_top", 0.74, 0.66, 0.06); malunggay(p, 110)
 
 @dish("pinakbet", wood=DARK)
 def _():
-    p = Pot("clay", 0.52); m = food("squash", SQUASH, 4, 0.34, (14, 0.014), 0.35, sauce=(0.15, 0.055, 0.015), samt=0.3)
-    p.fill([(many(9, cube(m, 0.21, 0.17, 0.15, 4)) + meat(6, PORKB, 0.19, 0.16, 0.14), 0.48), (eggplants(6) + tomatoes(4), 0.52)], "pinakbet", 0.18).pour(sauce_mat("bagoong_sauce", (0.13, 0.048, 0.014), (0.34, 0.16, 0.05))); p.top(sitaws(12), "pinakbet_top", 0.40)
+    p = Pot("clay", 0.52); m = flesh_mat("squash", [(0.62, 0.215, 0.010), (0.80, 0.33, 0.020), (0.88, 0.45, 0.055)], ((0.014, 0.042, 0.008), (0.075, 0.125, 0.026)), 0.6, (0.15, 0.055, 0.015), 0.25)
+    p.fill([(many(9, lambda i: cut(m, (0.25, 0.20, 0.18), 6, i, 0.52), 6) + meat(6, PORKB, 0.19, 0.16, 0.14), 0.48), (eggplants(6) + tomatoes(4), 0.52)], "pinakbet", 0.18).pour(sauce_mat("bagoong_sauce", (0.13, 0.048, 0.014), (0.34, 0.16, 0.05))); p.top(sitaws(12), "pinakbet_top", 0.40)
 
 @dish("pork-menudo")
 def _():
@@ -154,7 +154,7 @@ def _():
 
 @dish("sinigang-na-hipon", wood=DARK, steam=50)
 def _():
-    p = Pot("sage"); p.fill([(many(10, lambda i: shrimp(i, 1.12, True), 4), 0.56), (tomatoes(4), 0.5)], "hipon", 0.20, faces=60).pour(broth_mat("hipon", (0.50, 0.29, 0.11), (0.96, 0.85, 0.62), 0.32), True); p.top(sitaws(7) + kangkongs(5) + chilies(2, False, 0.8, 0.058), "hipon_top", 0.55); oil_drops(p.R - 0.05, p.z + 0.004, p.items, oil_mat((0.95, 0.62, 0.22)), 90)
+    p = Pot("sage"); p.fill([(tomatoes(4), 0.6), (many(9, lambda i: shrimp(i, 1.08, True), 4), 0.74)], "hipon", 0.16, faces=60, flat=0.10, spread=0.72).pour(broth_mat("hipon", (0.50, 0.29, 0.11), (0.96, 0.85, 0.62), 0.32), True); p.top(sitaws(7) + kangkongs(5) + chilies(2, False, 0.8, 0.058), "hipon_top", 0.55); oil_drops(p.R - 0.05, p.z + 0.004, p.items, oil_mat((0.95, 0.62, 0.22)), 90)
 
 @dish("lomi", steam=46)
 def _():
@@ -227,12 +227,12 @@ def _():
 
 @dish("bistek-tagalog", cam="plate")
 def _():
-    p = Plate(1.6, oval=1.15); m = food("bstk", BEEF, 5, 0.30, (15, 0.02), 0.08, coat=0.7, stretch=(0.6, 2.6, 2.6)); p.fill([(many(11, lambda i: ribbon(m, 0.80, 0.50, 0.055, 0.7, 0.15, 0.13, i, taper=0.35), 6), 0.62)], "bistek", spread=0.52, flat=0.25).puddle(sauce_mat("bstk_sauce", (0.030, 0.010, 0.003), (0.19, 0.070, 0.014)), 1.12, 0.10, 1.15)
+    p = Plate(1.6, oval=1.15); m = food("bstk", [(0.055, 0.019, 0.009), (0.135, 0.052, 0.022), (0.25, 0.115, 0.054)], 5, 0.30, (15, 0.02), 0.08, coat=0.7, stretch=(0.6, 2.6, 2.6)); p.fill([(many(11, lambda i: ribbon(m, 0.80, 0.50, 0.055, 0.7, 0.15, 0.13, i, taper=0.35), 6), 0.62)], "bistek", spread=0.52, flat=0.25).puddle(sauce_mat("bstk_sauce", (0.030, 0.010, 0.003), (0.19, 0.070, 0.014)), 1.12, 0.10, 1.15)
     w = food("ringw", ONION, 3, 0.2, (8, 0.004), 0.55, (1, 0.95, 0.8), 0.06, 0.7); r = many(11, lambda i: ring(w, 0.17 + 0.03 * i, 0.030, 0.055, i), 6); layer(r, 0.62, 0.95, 0.50, 4, 0.25); p.fill(r, "bistek_on", placed=True, faces=200, mass=0.004, damp=(0.7, 0.8)); calamansis([(1.42, -0.50, 0.24, True)])
 
 @dish("beef-tapa", cam="plate", wood=DARK, back="none")
 def _():
-    p = Plate(1.68); rice_mound((-0.62, 0.36, 0.055), 0.66, 0.46); m = food("tapa", [(0.050, 0.013, 0.006), (0.135, 0.036, 0.013), (0.25, 0.085, 0.032)], 5, 0.36, (15, 0.03), 0.06, coat=0.4, cr=0.15, stretch=(0.6, 2.6, 2.6)); it = many(13, lambda i: ribbon(m, 0.56, 0.30, 0.045, 0.8, 0.15, 0.10, i, taper=0.4), 6); layer(it, 0.42, 0.35, 0.46, 2, 0.4)
+    p = Plate(1.68); rice_mound((-0.62, 0.36, 0.055), 0.66, 0.46); m = food("tapa", [(0.055, 0.012, 0.005), (0.175, 0.040, 0.012), (0.33, 0.105, 0.034)], 5, 0.36, (15, 0.03), 0.06, coat=0.75, cr=0.15, stretch=(0.6, 2.6, 2.6)); it = many(13, lambda i: ribbon(m, 0.56, 0.30, 0.045, 0.8, 0.15, 0.10, i, taper=0.4), 6); layer(it, 0.42, 0.35, 0.46, 2, 0.4)
     for o in it: o.location.x += 0.68; o.location.y += 0.30
     p.fill(it, "tapa", placed=True); e = fried_egg(2, 0.52); e.location = (0.02, -0.72, 0.075); bpy.context.view_layer.update()
     d = lambda x, y: 0.055 + 0.46 * max(0, 1 - (math.hypot(x + 0.62, y - 0.36) / 0.66) ** 2) ** 0.72; g = garlic_bits(); rg = random.Random(4); X = []
@@ -258,15 +258,15 @@ def _():
 # ---------------------------------------------------------------- fried, grilled and plated
 @dish("tortang-talong", cam="plate", wood=RED_WOOD)
 def _():
-    p = Plate(1.62, True); m = food("torta", [(0.84, 0.52, 0.10), (0.70, 0.33, 0.040), (0.42, 0.135, 0.016), (0.17, 0.042, 0.007)], 4.6, 0.38, (9, 0.035), 0.2, (1, 0.6, 0.2), 0.05, 0.4, 0.14); st = food("calyx", [(0.085, 0.085, 0.030), (0.17, 0.17, 0.06)], 5, 0.5); fl = food("talong", [(0.26, 0.17, 0.070), (0.44, 0.31, 0.14)], 4, 0.4, (10, 0.03), stretch=(0.5, 5, 5)); out = []
+    p = Plate(1.62, True); m = food("torta", [(0.80, 0.52, 0.11), (0.64, 0.31, 0.042), (0.38, 0.125, 0.016), (0.12, 0.032, 0.006)], 6.5, 0.44, (13, 0.060), 0.2, (1, 0.6, 0.2), 0.05, 0.4, 0.14); st = food("calyx", [(0.030, 0.090, 0.012), (0.085, 0.190, 0.026), (0.17, 0.28, 0.05)], 7, 0.5, (24, 0.02)); fl = food("talong", [(0.085, 0.120, 0.022), (0.21, 0.26, 0.055), (0.38, 0.40, 0.125)], 4.5, 0.36, (11, 0.045), 0.25, (0.7, 1, 0.3), 0.05, 0.5, stretch=(0.45, 7, 7)); out = []
     for i in range(3):
-        a = block("torta", 0.84, 0.43, 0.070, m, 2.5, 60); lump(a, [(0.15, 1.7), (0.075, 4.0), (0.035, 9), (0.015, 18)], i); b = lump(block("flesh", 0.72, 0.17, 0.085, fl, 2.5, 40), [(0.07, 3), (0.03, 9, (0.4, 2, 2))], i + 5); b.data.transform(Matrix.Translation((0.02, 0, -0.012)))
+        a = block("torta", 0.84, 0.43, 0.070, m, 2.5, 60); lump(a, [(0.15, 1.7), (0.095, 4.2), (0.060, 9), (0.034, 18), (0.016, 36)], i); b = lump(block("flesh", 0.74, 0.22, 0.088, fl, 2.5, 40), [(0.07, 3), (0.040, 7, (0.25, 2.4, 2.4)), (0.022, 15, (0.2, 2.6, 2.6))], i + 5); b.data.transform(Matrix.Translation((0.02, 0, -0.012)))
         s_ = tube("stalk", bez((0.74, 0, 0), (0.92, 0.01, 0.02), (1.05, 0.03, 0.05), (1.22, 0.06, 0.07), 14), [0.10, 0.115, 0.10, 0.075, 0.055, 0.046] + [0.040] * 7 + [0.046], st, 18); out.append(join([a, b, s_])); out[-1].location = ((-0.10, -0.50, 0.35), (-0.02, 0.44, 0.45), (0.02, -0.02, 0.85))[i]; out[-1].rotation_euler = (0, 0, (0.18, 0.05, -0.22)[i])
     p.fill(out, "torta", placed=True); sprinkle("g", garlic_bits(), 26, 0.9, p.tree(), 3); dip((1.12, 1.02, 0.10), (0.46, 0.022, 0.006), (0.62, 0.06, 0.010), 0.44)
 
 @dish("lechon-kawali", cam="plate", back="none")
 def _():
-    p = Plate(1.62, True); it = many(15, cube(belly_mat(), 0.34, 0.15, 0.24, 6, 0.06), 6); p.fill([(it, 0.62)], "kawali", spread=0.55, flat=0.9); dip((1.12, 1.0, 0.10), (0.15, 0.050, 0.012), (0.40, 0.17, 0.05), 0.46, (0.50, 0.02, 0.005)); d = bvh([p.leaf]); sprinkle("g", garlic_bits(), 26, 1.1, d, 3)
+    p = Plate(1.62, True); bm = belly_mat(); it = many(13, lambda i: belly(bm, i), 8); p.fill([(it, 0.60)], "kawali", spread=0.46, flat=0.7); dip((1.12, 1.0, 0.10), (0.15, 0.050, 0.012), (0.40, 0.17, 0.05), 0.46, (0.50, 0.02, 0.005)); d = bvh([p.leaf]); sprinkle("g", garlic_bits(), 26, 1.1, d, 3)
 
 @dish("daing-na-bangus", cam="plate", wood=DARK)
 def _():
@@ -296,7 +296,7 @@ def _():
 
 @dish("turon", cam="plate", back="none")
 def _():
-    p = Plate(1.62, True); M = Mat("caramel_wrap"); o = M.obj(); n = M.noise(o, 3.2, 6, 0.62, 0.8); col = M.ramp(n, [(0.28, (0.62, 0.27, 0.040)), (0.46, (0.44, 0.135, 0.014)), (0.62, (0.26, 0.058, 0.006)), (0.80, (0.10, 0.020, 0.003))])
+    p = Plate(1.62, True); M = Mat("turon_wrap"); o = M.obj(); n = M.noise(o, 3.2, 6, 0.62, 0.8); col = M.ramp(n, [(0.28, (0.62, 0.27, 0.040)), (0.46, (0.44, 0.135, 0.014)), (0.62, (0.26, 0.058, 0.006)), (0.80, (0.10, 0.020, 0.003))])
     bb = M.bump(M.noise(M.scaled(o, (0.5, 2, 2)), 8, 5, 0.6), 0.030, 0.7); w = M.out(M.principled(base=col, rough=0.22, normal=bb, coat=1.0, coat_rough=0.05, coat_normal=M.bump(M.noise(o, 7, 4), 0.025, 0.6), sss=0.1, sss_r=(1, 0.4, 0.08), sss_s=0.05)); f = food("saba", [(0.80, 0.56, 0.17), (0.88, 0.69, 0.30)], 5, 0.3, (12, 0.01), 0.4, coat=0.5)
     it = [L.roll(w, f, i, 1.15, 0.185) for i in range(8)]
     for o_ in it: o_.data.transform(Matrix.Diagonal((1, 1.12, 0.74, 1)))
@@ -349,13 +349,24 @@ def backdrop(kind, flip):
     if kind == "leaf": enamel_plate(1.35, (1.75 * k, 2.62, 0)); rice_mound((1.75 * k, 2.62, 0.05), 0.86, 0.58)
 
 
+OILY = {"pork-menudo": (0.85, 0.30, 0.04), "beef-kaldereta": (0.80, 0.24, 0.03), "chicken-afritada": (0.85, 0.32, 0.05), "chicken-curry": (0.92, 0.62, 0.10), "ginisang-sardinas": (0.85, 0.32, 0.05), "kare-kare": (0.90, 0.48, 0.08),
+        "bicol-express": (0.94, 0.78, 0.42), "ginataang-kalabasa": (0.94, 0.70, 0.28), "ginataang-manok": (0.95, 0.85, 0.55), "pinakbet": (0.75, 0.42, 0.12), "adobong-kangkong": (0.70, 0.35, 0.08), "chop-suey": (0.90, 0.70, 0.30)}
+
+
+def dress(id):
+    """Oil beads and floating bits on the sauces that have them."""
+    p = getattr(Pot, "last", None)
+    if id in OILY and p: bits(p, 60, 11, id not in ("chop-suey",)); oil_drops(p.R - 0.06, p.z + 0.006, p.items, oil_mat(OILY[id]), 120, 0.008, 0.050)
+
+
 def shoot(id, path, dev, spp, size):
-    d = MENU[id]; reset(sum(map(ord, id))); d["fn"](); stage(id + " built")
+    Pot.last = None; d = MENU[id]; reset(sum(map(ord, id))); d["fn"](); stage(id + " built")
     t, sc, rot, br = d["wood"]; table(t, sc, rot, bright=br, coat=0.1); backdrop(d["back"], d["flip"])
     if d["cam"] == "bowl" and d["back"] in ("rice", "leaf", "chili", "calamansi"): banana_leaf(5.0, 3.2, 5).rotation_euler = (0, 0, -0.45 if d["flip"] else 0.40)
-    k = -1 if d["flip"] else 1; world("warm_restaurant", 0.45, 2.2 if k > 0 else 0.6); area((-3.7 * k, 4.4, 4.5), (0, 0, 0.4), 1500, 2.3, (1.0, 0.87, 0.71)); area((4.5 * k, -1.8, 3.6), (0, 0, 0.4), 440, 4.0, (1.0, 0.93, 0.84))
+    k = -1 if d["flip"] else 1; world("warm_restaurant", 0.45, 2.2 if k > 0 else 0.6); area((-3.7 * k, 4.4, 4.5), (0, 0, 0.4), 1450, 3.8, (1.0, 0.89, 0.75)); area((4.5 * k, -1.8, 3.6), (0, 0, 0.4), 330, 4.5, (1.0, 0.94, 0.86))
     c, t, lens, f = CAMS[d["cam"]]; camera((c[0] * k, c[1], c[2]), t, lens, 7.0, f)
     if d["steam"] and os.path.isdir(os.path.join(os.path.dirname(ASSETS), "work", "steam")): steam_volume(os.path.join(os.path.dirname(ASSETS), "work", "steam"), d["steam"], (0.1 * k, 0.5, 0.45), 1.0, 1.7, 0.6 * k)
+    dress(id); weather()
     use_device(dev); quality(spp, (size, size), threshold=0.045); render(path); stage(id + " rendered")
 
 

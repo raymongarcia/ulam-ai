@@ -92,6 +92,10 @@ if __name__ == "__main__":
     import time; t = time.time()
     reset(1); build(); setting(); stage("setting"); light()
     camera((-0.45, -4.7, 3.9), (0.02, 0.22, 0.50), 66, 7.0, (-0.1, -0.35, 0.75))
+    import parts
+    class Bowl: pass
+    p = Bowl(); p.R, p.z, p.solid = 1.17, SAUCE_Z, [o for o in bpy.data.objects if o.type == "MESH" and o.name.split(".")[0] in ("bowl", "sauce", "drum", "thigh", "bayleaf", "clove")]; p.tree = lambda: bvh(p.solid); parts.bits(p, 46, 7, False)
+    weather()
     use_device(dev); quality(samples, (res, res))
     print("BUILD", round(time.time() - t, 1)); t = time.time()
     if "steam" in a: steam_volume(os.path.join(os.path.dirname(ASSETS), "work", "steam"), 78, (0, 0.1, 0.42), 1.0, 2.2, 0.6)
