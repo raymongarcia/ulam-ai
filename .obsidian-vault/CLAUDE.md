@@ -20,7 +20,7 @@
 
 Update this section every time you return after a break. Thirty seconds here saves five minutes of re-orientation.
 
-Last updated: 2026-12-26 (all 46 dishes have realistic renders; opening video in place)
+Last updated: 2026-12-26 (launch pack built on `feat/launch-pack`; not deployed yet)
 
 ### Built
 
@@ -48,7 +48,12 @@ Last updated: 2026-12-26 (all 46 dishes have realistic renders; opening video in
 - Realistic renders (branch `feat/realistic-ulam`, ADR 0006): all 46 dishes show their own Blender render in the feed, recipe dialog, Saved, Listahan and Planner. Files in `public/dish-renders/`, ids in `src/data/dish-renders.json`, generator in `scripts/render-dishes/` (`menu.py` holds 42 dishes; adobo, lumpia, BBQ and sinigang have their own files). Verified: tsc, lint of `src` and `scripts`, 38 tests, `next build`, and headless Edge (all 46 seen in the feed with the right picture; Planner cards; no console errors).
 - Opening video (branch `feat/realistic-ulam`, ADR 0007): `FeedVideo.tsx` is the first feed card. Uses the real reel, 3.4 MB at 720x1280. Verified: a 23-point headless Edge run (autoplay, tap for sound, pause off-screen, reduced motion, taste profile untouched by the video).
 
+- Launch pack (branch `feat/launch-pack`, ADR 0008): builds as plain files; a page per dish at `/ulam/<id>` with link preview and recipe data; Share on feed cards, recipes and Listahan; installable; `/about` with privacy; sitemap and robots. Verified: tsc, lint (now clean), 49 tests, `npm run build`, and headless Edge on the built files (19 launch checks, 22 of the 23 video checks; the last expected an old drawing and is corrected).
+
 ### In progress
+
+- **Prices:** many are too low (beef, shrimp, pork most of all). Corrected figures are waiting for the user's approval.
+- **Deploying:** the user needs a Cloudflare account and a contact for the About page (`CONTACT` in `src/lib/site.ts`). Steps in `docs/deploy.md`.
 
 - **Waiting on the user:** create the Supabase project, run the migration and seed, add `.env.local` (`docs/database.md`). Not yet tried against a real Supabase project.
 
@@ -58,7 +63,6 @@ Last updated: 2026-12-26 (all 46 dishes have realistic renders; opening video in
 
 - No component or end-to-end tests in the repo (the browser check was a one-off script).
 - A dish added only in the database has no render until one is modelled in `scripts/render-dishes/menu.py`.
-- `npm run lint` fails on the Obsidian plugin files in `.obsidian-vault/`; the project's own code is clean.
 - No "people like you" ranking; needs a backend with accounts.
 - No AI recommendations, backend, database or live price data.
 - `src/components/Planner.tsx` is still one ~800-line component (moved, not refactored).
@@ -74,6 +78,7 @@ These are settled. Do not reopen them without a good reason. ADRs live in `.obsi
 - Dish illustrations are SVGs drawn by a script, matched by dish id (ADR 0005).
 - Realistic Blender renders replace drawings dish by dish; the drawing stays as the fallback (ADR 0006).
 - The feed opens with a short video that never affects the taste profile (ADR 0007).
+- The site ships as plain files on Cloudflare Workers; no server features (ADR 0008).
 - Recipes from other sites (e.g. Knorr) are not copied; dishes are written originally.
 
 ## File Map
@@ -94,6 +99,8 @@ ulam-ai/
 ├── AGENTS.md                     # Next.js agent rules (managed by `next dev`)
 ├── src/app/
 │   ├── layout.tsx                # Root layout, metadata, theme fonts (next/font)
+│   ├── ulam/[id]/page.tsx        # A page per dish (link preview, recipe data)
+│   ├── about/page.tsx            # About and privacy
 │   ├── page.tsx                  # Loads AnongUlamApp client-only (next/dynamic, ssr: false)
 │   ├── tokens.css                # Broadside design tokens (colour, type, space)
 │   ├── base.css                  # Shared base rules (focus, clipping, reduced motion)
@@ -109,6 +116,7 @@ ulam-ai/
 ├── src/data/                     # Built-in catalogue: ingredients.ts, dishes.ts, catalogue.ts
 ├── supabase/                     # migrations/ (schema), seed.sql (generated), env.example
 ├── scripts/draw-dishes.mjs       # npm run dishes:draw → public/dishes/, src/data/dish-art.json
+├── scripts/make-pictures.mjs     # Runs before dev/build/test → public/pictures/, public/share/ (git-ignored)
 ├── scripts/render-dishes/        # Blender scenes for the realistic renders and the reel (README inside)
 ├── scripts/seed-sql.ts           # npm run db:seed → supabase/seed.sql
 ├── src/lib/                      # types, catalogue, ranking, shopping (+tests), db/ (Supabase loader, rows, DB tests)

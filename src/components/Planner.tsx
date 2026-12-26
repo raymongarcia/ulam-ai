@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { ChefHat, Copy, Heart, Printer, Search, Wallet } from "lucide-react";
 import type { Difficulty, Ingredient, IngredientCategory, MealType } from "@/lib/types";
@@ -835,7 +836,8 @@ export default function Planner({ favorites, onToggleFavorite }: PlannerProps) {
               <section className="block" aria-labelledby="market-head">
                 <h2 id="market-head" className="sub-head">Philippine market estimates</h2>
                 <p className="note">
-                  Pricing reflects estimated local market ranges for planning, not live API data.
+                  Pricing reflects estimated local market ranges for planning, not live API data.{" "}
+                  <Link href="/about">About and privacy</Link>
                 </p>
                 <div className="table-wrap">
                   <table className="ledger">

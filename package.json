@@ -3,10 +3,14 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "pictures": "node scripts/make-pictures.mjs",
+    "predev": "npm run -s pictures",
     "dev": "next dev",
+    "prebuild": "npm run -s pictures",
     "build": "next build",
-    "start": "next start",
+    "start": "npx --yes serve out",
     "lint": "eslint",
+    "pretest": "npm run -s pictures",
     "test": "vitest run",
     "db:seed": "tsx scripts/seed-sql.ts",
     "dishes:draw": "node scripts/draw-dishes.mjs"
@@ -26,6 +30,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
+    "sharp": "^0.35.5",
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.16",
     "typescript": "^5",

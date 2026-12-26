@@ -42,8 +42,14 @@ function AppShell() {
   const [saved, setSaved] = usePersistentState<string[]>("ulam-favorites", []);
   const [listed, setListed] = usePersistentState<string[]>("ulam-list", []);
   const [ticked, setTicked] = usePersistentState<string[]>("ulam-ticked", []);
-  const [recipeId, setRecipeId] = useState<string | null>(null);
+  // A shared link such as /?ulam=kare-kare opens the app at that recipe.
+  const [recipeId, setRecipeId] = useState(() => new URLSearchParams(window.location.search).get("ulam"));
   const [toast, setToast] = useState<{ id: number; message: string } | null>(null);
+
+  // Clear the link's dish once it has opened, so a reload does not reopen it.
+  useEffect(() => {
+    if (window.location.search) window.history.replaceState(null, "", window.location.pathname);
+  }, []);
 
   useEffect(() => {
     if (!toast) return;
