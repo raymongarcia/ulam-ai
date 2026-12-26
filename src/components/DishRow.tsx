@@ -9,7 +9,7 @@ export default function DishRow({ dish, children }: { dish: Recipe; children: Re
   return (
     <li className="dish-row">
       <div className="dish-row__main">
-        <DishArt dishId={dish.id} className="dish-row__art" />
+        <DishArt dishId={dish.id} className="dish-row__art" sizes="72px" />
         <div className="dish-row__text">
           <h3>{dish.name}</h3>
           <p className="dish-row__meta">

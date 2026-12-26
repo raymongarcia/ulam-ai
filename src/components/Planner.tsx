@@ -5,6 +5,7 @@ import { ChefHat, Copy, Heart, Printer, Search, Wallet } from "lucide-react";
 import type { Difficulty, Ingredient, IngredientCategory, MealType } from "@/lib/types";
 import { copyText } from "@/lib/usePersistentState";
 import { useCatalogue } from "./CatalogueProvider";
+import RecipePhoto from "./RecipePhoto";
 
 // The original planner screen: pick what is in the kitchen, set a budget, and
 // get ranked suggestions with a recipe sheet and shopping list.
@@ -626,11 +627,7 @@ export default function Planner({ favorites, onToggleFavorite }: PlannerProps) {
                   key={recipe.id}
                   className={`lot${selectedRecipe.id === recipe.id ? " is-active" : ""}`}
                 >
-                  {recipe.image && (
-                    <figure className="photo photo--lot" data-slot={`recipe-${recipe.id}`}>
-                      <img src={recipe.image} alt={recipe.name} width={900} height={675} loading="lazy" />
-                    </figure>
-                  )}
+                  <RecipePhoto recipe={recipe} variant="lot" sizes="(max-width: 640px) 100vw, 480px" />
                   <div className="lot__head">
                     <div>
                       <h3>{recipe.name}</h3>
@@ -708,11 +705,7 @@ export default function Planner({ favorites, onToggleFavorite }: PlannerProps) {
                 </button>
               </div>
 
-              {selectedRecipe.image && (
-                <figure className="photo photo--sheet" data-slot={`sheet-${selectedRecipe.id}`}>
-                  <img src={selectedRecipe.image} alt={selectedRecipe.name} width={900} height={506} />
-                </figure>
-              )}
+              <RecipePhoto recipe={selectedRecipe} variant="sheet" sizes="(max-width: 960px) 100vw, 900px" />
 
               <dl className="facts facts--3">
                 <div>
