@@ -120,7 +120,9 @@ elif shot == "adobo":
     cam_move((-1.15, -4.35, 2.75), (-0.40, -4.05, 2.55), (0.05, 0.05, 0.78), (0.05, 0.02, 0.70), 58, 5.6, (0.05, -0.35, 0.85), (0.05, -0.35, 0.80))
 elif shot == "sinigang":
     d_ = RL.MENU["sinigang-na-baboy"]; d_["fn"](); t_, sc_, rot_, br_ = d_["wood"]; table(t_, sc_, rot_, bright=br_, matte=0.55); RL.setting("rice", 1); banana_leaf(5.0, 3.2, 5).rotation_euler = (0, 0, 0.40); RL.natural_leaf(); RL.garnish("sinigang-na-baboy")
-    world("warm_restaurant", 0.34, 2.2); area((-3.7, 3.6, 4.2), (0, 0, 0.3), 1400, 2.8, (1.0, 0.94, 0.85)); area((4.5, -2.2, 3.2), (0, 0, 0.4), 150, 4.5, (1.0, 0.95, 0.90)); s.view_settings.exposure = 0.12
+    world("warm_restaurant", 0.34, 2.2); key = area((-3.7, 3.6, 4.2), (0, 0, 0.3), 1400, 2.8, (1.0, 0.94, 0.85)); key.visible_glossy = False  # its mirror image would blow out the broth,
+    sheen = area((-3.7, 3.6, 4.2), (0, 0, 0.3), 480, 3.4, (1.0, 0.96, 0.90)); sheen.visible_diffuse = False  # so a faint one stands in for it
+    area((4.5, -2.2, 3.2), (0, 0, 0.4), 150, 4.5, (1.0, 0.95, 0.90)); s.view_settings.exposure = 0.12
     smoke((0.1, 0.45, 0.60), 1.05, 1.9, 30, 0.6)
     cam_move((1.2, -5.2, 4.3), (0.25, -4.1, 3.5), (0.05, 0.12, 0.72), (0.0, 0.04, 0.68), 48, 6.3, (0, -0.35, 0.75), (0, -0.40, 0.75))
 weather()
