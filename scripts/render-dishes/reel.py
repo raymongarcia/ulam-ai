@@ -78,10 +78,10 @@ elif shot == "lumpia":
     cam_move((-0.75, -5.8, 2.85), (-0.15, -5.1, 2.65), (0.02, 0.0, 0.62), (0.02, 0.0, 0.40), 47, 6.3, (0, -0.45, 0.45), (0, -0.45, 0.42))
 elif shot == "adobo":
     import adobo as A
-    pieces, extras, bowl, pool = A.build(); A.setting(); A.light()
+    pieces, extras, bowl, pool = A.build(); A.dress(); A.setting(); A.light()
     with bpy.data.libraries.load(os.path.join(WORK, "pour2.blend")) as (src, dst): dst.objects = ["domain"]
     d = link(dst.objects[0]); d.data.materials.clear()
-    m = sauce_mat("pour_sauce", (0.050, 0.0135, 0.0036), (0.20, 0.058, 0.010), 0.04); d.data.materials.append(m)
+    m = sauce_mat("pour_sauce", (0.050, 0.0135, 0.0036), (0.20, 0.058, 0.010), 0.04); d.data.materials.append(m); m["weathered"] = 1
     # a little liquid tunnels through the bowl in the solver; hide whatever lies outside the bowl's inner wall
     nt = m.node_tree; K = Mat.__new__(Mat); K.m, K.t = m, nt
     xyz = K.n("SeparateXYZ", {0: K.pos()}); z = xyz.outputs[2]
@@ -99,6 +99,15 @@ elif shot == "sinigang":
     G.build(); G.setting(); G.light()
     smoke((0.1, 0.45, 0.60), 1.05, 1.9, 30, 0.6)
     cam_move((1.2, -5.2, 4.3), (0.25, -4.1, 3.5), (0.05, 0.12, 0.72), (0.0, 0.04, 0.68), 48, 6.3, (0, -0.35, 0.75), (0, -0.40, 0.75))
+weather()
+# These cameras look low across the food, into the key light: soften it, and let wet skin shine as one film, not as powder.
+for o in bpy.data.objects:
+    if o.type == "LIGHT" and o.data.energy > 500 and shot in ("adobo", "bbq"): o.data.energy *= 0.55; o.data.size *= 1.5
+for m in bpy.data.materials:
+    if m.name.startswith(("adobo_skin", "bbq")):
+        for b in (n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED"):
+            for l in b.inputs["Coat Normal"].links: l.from_node.inputs["Strength"].default_value = 0.22
+            b.inputs["Coat Roughness"].default_value = 0.16; b.inputs["Specular IOR Level"].default_value = 0.30
 s.frame_start, s.frame_end = 1, N
 if shot == "adobo":
     for f in (20, 40, 60):

@@ -105,7 +105,7 @@ def build(cache="lumpia"):
 
 
 def setting():
-    table("wood_table_001", 0.075, 1.2, bright=0.7, coat=0.1)
+    table("wood_table_001", 0.075, 1.2, bright=0.7, matte=0.72)
     rind, face = citrus_rind(), citrus_face()
     for i, (x, y, z, r) in enumerate([(-1.02, 0.92, 0.30, (0.5, -0.2, 0.3)), (-0.80, 1.16, 0.32, (0.62, 0.25, 1.4))]):
         c = calamansi(rind, face, i); c.location = (x, y, z); c.rotation_euler = r
