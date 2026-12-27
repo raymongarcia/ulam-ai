@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import sharp from "sharp";
 import nextConfig from "../../next.config";
 import { dishes } from "@/data/dishes";
+import credits from "@/data/picture-credits.json";
+import sources from "../../scripts/render-dishes/sources.json";
 import imageLoader, { RENDER_WIDTHS } from "./imageLoader";
 
 describe("ready-made pictures", () => {
@@ -29,6 +31,24 @@ describe("ready-made pictures", () => {
     for (const id of ["anong-ulam", ...dishes.map((dish) => dish.id)]) {
       const { width, height } = await sharp(`public/share/${id}.jpg`).metadata();
       expect([id, width, height]).toEqual([id, 1200, 630]);
+    }
+  });
+});
+
+describe("scans the pictures are built from", () => {
+  const LICENSES: Record<string, string> = { "CC Attribution": "CC BY 4.0", "CC0 Public Domain": "CC0" };
+
+  it("are all free for commercial use", () => {
+    expect(Object.values(sources).filter(({ license }) => !(license in LICENSES))).toEqual([]);
+  });
+
+  it("are credited with their title, maker, link and licence", () => {
+    expect(credits.length).toBeGreaterThan(20);
+    expect(new Set(credits.map(({ scan }) => scan)).size).toBe(credits.length);
+    for (const { scan, title, by, url, license } of credits) {
+      const source = sources[scan as keyof typeof sources];
+      expect({ title, by, url, license: license.name }).toEqual({ title: source.title, by: source.by, url: source.url, license: LICENSES[source.license] });
+      expect(license.url).toMatch(/^https:\/\/creativecommons\.org\//);
     }
   });
 });
