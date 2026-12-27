@@ -456,7 +456,7 @@ class Plate:
         if oval != 1.0:
             s.ob.scale = (oval, 1, 1); bpy.context.view_layer.update(); base = s.h; s.h = lambda x, y: base(x / oval, y)
         if leafy:
-            rad = R * 0.86; s.leaf = banana_leaf(2.1 * R * oval, 2.1 * R, 4, lambda x, y: s.h(x, y) + 0.016, radius=lambda a: rad * oval / math.hypot(math.cos(a), oval * math.sin(a)) * (1 + 0.03 * noise.noise(Vector((math.cos(a) * 2, math.sin(a) * 2, 0))))); s.solid.append(s.leaf)
+            rad = R * 0.80; s.leaf = banana_leaf(2.1 * R * oval, 2.1 * R, 4, lambda x, y: s.h(x, y) + 0.034, radius=lambda a: rad * oval / math.hypot(math.cos(a), oval * math.sin(a)) * (1 + 0.03 * noise.noise(Vector((math.cos(a) * 2, math.sin(a) * 2, 0))))); s.solid.append(s.leaf)
 
     def fill(s, items, key, gap=0.5, spread=0.62, flat=0.4, z=0.3, faces=70, frames=50, seed=1, placed=False, **k):
         if not placed: items = stack(items, s.R * spread, z, gap, seed, flat)

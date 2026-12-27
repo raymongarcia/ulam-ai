@@ -2,6 +2,7 @@
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import *
 import kit
+import real as RL  # scanned food, as in the photos
 N = 60
 WORK = os.path.join(os.path.dirname(ASSETS), "work")
 a = sys.argv[sys.argv.index("--") + 1:]; shot = a[0]
@@ -16,6 +17,21 @@ def cam_move(p0, p1, t0, t1, lens, fstop, f0, f1):
 def smoke(loc, scale, density, first, rot=0.0, color=(1, 1, 1)):
     o = steam_volume(os.path.join(WORK, "steam"), first, loc, scale, density, rot, color, sequence=(1, first, N)); o.name = "STEAM"
     return o
+
+
+def principal(ob):
+    """Centre, axes from longest to shortest, and half-lengths of a piece, in the world."""
+    P = np.array([ob.matrix_world @ v.co for v in ob.data.vertices]); c = (P.max(0) + P.min(0)) / 2; q = P - P.mean(0); w, U = np.linalg.eigh(q.T @ q); U = U[:, ::-1]; t = q @ U
+    for k in (0, 1):  # point each axis at its heavier end, so a leg's bone matches a leg's bone
+        if (t[:, k] ** 3).sum() < 0: U[:, k] *= -1
+    if np.linalg.det(U) < 0: U[:, 2] *= -1
+    t = (P - P.mean(0)) @ U; return P.mean(0), U, np.ptp(t, 0) / 2
+
+
+def stand_in(old, name, grow=1.0, **look):
+    """Put a scanned piece exactly where a modelled one lay, because the poured sauce was simulated around it."""
+    n = RL.scan(name, **look); bpy.context.view_layer.update(); c0, U0, h0 = principal(old); c1, U1, h1 = principal(n); k = grow * h0 / h1; k = 0.5 * k + 0.5 * k.mean(); R = U0 @ np.diag(k) @ U1.T
+    n.data.transform(Matrix([[*map(float, R[i]), float(c0[i] - (R @ c1)[i])] for i in range(3)] + [[0, 0, 0, 1]])); n.data.update(); n["weathered"] = 1; bpy.data.objects.remove(old); return n
 
 
 def sparks(n=70):
@@ -39,15 +55,18 @@ def sparks(n=70):
 
 s = reset({"bbq": 4, "lumpia": 2, "adobo": 1, "sinigang": 3}[shot])
 if shot == "bbq":
-    import bbq
-    sk, cm = bbq.build(); bbq.light()
+    sk, cm = RL.barbecue()
     w = cm.node_tree.nodes["breath"].inputs["W"]
     for f, v in ((1, 0.0), (N, 0.9)): w.default_value = v; w.keyframe_insert("default_value", frame=f)
     sparks(); smoke((0.4, 0.5, 0.9), 1.25, 0.9, 28, 0.0, (0.80, 0.84, 0.92))
     cam_move((2.5, -5.3, 2.75), (1.35, -4.9, 2.35), (0.02, 0.0, 1.16), (0.02, 0.05, 1.18), 54, 4.5, (0.4, -0.75, 1.24), (0.3, -0.35, 1.24))
 elif shot == "lumpia":
     import lumpia as L
-    L.build("reel_rest"); L.setting(); L.light()
+    turn = iter((0, 2, 1, 0, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1))
+
+    def real_roll(mat, fill, seed=0, L=0.98, R=0.108):
+        o = RL.scan(RL.ROLL[next(turn)], 1.0, seed % 3 == 1, gloss=0.26, gain=1.06, gamma=1.08, tint=(1.0, 0.97, 0.88)); d = o.dimensions; o.data.transform(Matrix.Diagonal((L / d.x, 2.25 * R / d.y, 2.25 * R / d.z, 1))); o.name = "lumpia"; return o
+    L.roll = real_roll; L.build("reel_rest"); L.setting(); L.light(); RL.natural_leaf()
     rolls = [o for o in bpy.data.objects if o.name.startswith("lumpia")]
     leaf_ob = bpy.data.objects["banana_leaf"]; rng = random.Random(21)
     order = sorted(rolls, key=lambda o: o.location.z)
@@ -78,7 +97,12 @@ elif shot == "lumpia":
     cam_move((-0.75, -5.8, 2.85), (-0.15, -5.1, 2.65), (0.02, 0.0, 0.62), (0.02, 0.0, 0.40), 47, 6.3, (0, -0.45, 0.45), (0, -0.45, 0.42))
 elif shot == "adobo":
     import adobo as A
-    pieces, extras, bowl, pool = A.build(); A.dress(); A.setting(); A.light()
+    pieces, extras, bowl, pool = A.build(); c = (0.050, 0.0135, 0.0036); look = dict(gloss=0.45, plain=(0.10, 0.035, 0.012), wet=c, wet_to=A.SAUCE_Z + 0.02, gamma=1.26, sat=1.0, gain=0.95, tint=(0.80, 0.49, 0.30)); drums = iter(("fried_thigh", "fried_thigh", "fried_thigh", "fried_thigh")); rest = iter(("bird0", "bird2", "bird1", "bird0", "bird3"))
+    for o in pieces:
+        drum = o.name.startswith("drum"); n = stand_in(o, next(drums if drum else rest), 1.0 if drum else 1.06, **({**look, "gain": 0.84, "gamma": 1.34, "tint": (0.68, 0.37, 0.20)} if drum else look)); n.name = "drum" if drum else "thigh"
+    A.rice_mound = lambda *k: RL.rice(1.25, 2.38, 1.15, 0.8)
+    for o in [o for o in bpy.data.objects if o.name.startswith("oil")]: bpy.data.objects.remove(o)  # beads that catch the light like chrome
+    A.dress(); A.setting(); A.light(); RL.natural_leaf()
     with bpy.data.libraries.load(os.path.join(WORK, "pour2.blend")) as (src, dst): dst.objects = ["domain"]
     d = link(dst.objects[0]); d.data.materials.clear()
     m = sauce_mat("pour_sauce", (0.050, 0.0135, 0.0036), (0.20, 0.058, 0.010), 0.04); d.data.materials.append(m); m["weathered"] = 1
@@ -95,8 +119,8 @@ elif shot == "adobo":
     smoke((0, 0.25, 0.42), 1.0, 1.2, 30, 0.6)
     cam_move((-1.15, -4.35, 2.75), (-0.40, -4.05, 2.55), (0.05, 0.05, 0.78), (0.05, 0.02, 0.70), 58, 5.6, (0.05, -0.35, 0.85), (0.05, -0.35, 0.80))
 elif shot == "sinigang":
-    import sinigang as G
-    G.build(); G.setting(); G.light()
+    d_ = RL.MENU["sinigang-na-baboy"]; d_["fn"](); t_, sc_, rot_, br_ = d_["wood"]; table(t_, sc_, rot_, bright=br_, matte=0.55); RL.setting("rice", 1); banana_leaf(5.0, 3.2, 5).rotation_euler = (0, 0, 0.40); RL.natural_leaf(); RL.garnish("sinigang-na-baboy")
+    world("warm_restaurant", 0.34, 2.2); area((-3.7, 3.6, 4.2), (0, 0, 0.3), 1400, 2.8, (1.0, 0.94, 0.85)); area((4.5, -2.2, 3.2), (0, 0, 0.4), 150, 4.5, (1.0, 0.95, 0.90)); s.view_settings.exposure = 0.12
     smoke((0.1, 0.45, 0.60), 1.05, 1.9, 30, 0.6)
     cam_move((1.2, -5.2, 4.3), (0.25, -4.1, 3.5), (0.05, 0.12, 0.72), (0.0, 0.04, 0.68), 48, 6.3, (0, -0.35, 0.75), (0, -0.40, 0.75))
 weather()

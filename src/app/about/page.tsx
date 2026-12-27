@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CONTACT } from "@/lib/site";
+import credits from "@/data/picture-credits.json";
 
 export const metadata: Metadata = {
   title: "About and privacy",
@@ -42,7 +43,22 @@ export default function AboutPage() {
 
       <section>
         <h2 className="sub-head">The pictures are 3D renders</h2>
-        <p>They are modelled from each recipe&apos;s ingredients. They are not photos of real cooking.</p>
+        <p>
+          They are put together on a computer from each recipe&apos;s ingredients. They are not photos of real cooking, so
+          your plate may look different.
+        </p>
+        <p>
+          Much of the food in them comes from 3D scans of real dishes, shared by the people below. We cut the scans into
+          pieces, changed their colours and combined them. The makers have no part in this app.
+        </p>
+        <ul className="credits">
+          {credits.map((c) => (
+            <li key={c.scan}>
+              <a href={c.url}>{c.title}</a> by {c.by} (
+              <a href={c.license.url}>{c.license.name}</a>)
+            </li>
+          ))}
+        </ul>
       </section>
 
       {CONTACT && (

@@ -433,6 +433,19 @@
   min-width: 0;
 }
 
+.credits {
+  display: grid;
+  gap: var(--space-xs);
+  padding-inline-start: var(--space-md);
+  list-style: disc;
+  overflow-wrap: anywhere;
+}
+
+.credits a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
 .dish-page__art {
   width: 100%;
   height: auto;
