@@ -38,7 +38,7 @@ To show a still in the app, save it as `public/dish-renders/<dish id>.jpg` and a
 2. `reel.py -- SHOT W/work/reel_SHOT.blend` builds each shot: `bbq`, `lumpia`, `adobo`, `sinigang`.
 3. `frames.py -- CUDA beauty W/frames/SHOT/beauty 32 67 1 60 1` on each `.blend`; then `CPU steam W/frames/SHOT/steam 20 30 1 60 1` for all but `lumpia`. Delete any empty PNG left by an interrupted run.
 4. `soften.py -- W/frames/SHOT/steam W/frames/SHOT/steam_soft`
-5. `sound.py -- W/work/sound.wav W/work/lumpia_hits.json`
+5. `python fetch_sounds.py W/audio` once, then `uv run sound.py W/work/sound.wav W/work/lumpia_hits.json W/audio`. This one runs outside Blender; `uv` installs librosa for it (ADR 0009). Add a folder name to save the cooking and the music separately.
 6. `edit.py -- W/frames W/work/sound.wav reel.mp4` for a 1080x1920 file to post. Add `width=720 crf=MEDIUM` for the app's `public/reel/anong-ulam.mp4`, or a frame number and a PNG path to save a still such as the poster.
 
 ## What is simulated
