@@ -20,7 +20,7 @@
 
 Update this section every time you return after a break. Thirty seconds here saves five minutes of re-orientation.
 
-Last updated: 2026-12-27 (opening video re-rendered)
+Last updated: 2026-12-27 (opening video has real recorded sound)
 
 ### Built
 
@@ -46,7 +46,7 @@ Last updated: 2026-12-27 (opening video re-rendered)
 - Dish illustrations (branch `feat/dish-illustrations`, ADR 0005): 46 SVGs in `public/dishes/`, drawn by `scripts/draw-dishes.mjs` (`npm run dishes:draw`), shown in the feed, recipe dialog, Saved and Listahan. Verified: tsc, lint, 28 tests, `next build`, and headless Edge at 375, 390 and 1280 px wide (all 46 load, no overflow, no console errors).
 
 - Realistic renders (surfaces redone on `feat/real-textures`: less shine, real texture, firm meat and fish, anatomical shrimp; the opening video was re-rendered to match on `feat/reel-textures`) (ADR 0006): all 46 dishes show their own Blender render in the feed, recipe dialog, Saved, Listahan and Planner. Files in `public/dish-renders/`, ids in `src/data/dish-renders.json`, generator in `scripts/render-dishes/` (`menu.py` holds 42 dishes; adobo, lumpia, BBQ and sinigang have their own files). Verified: tsc, lint of `src` and `scripts`, 38 tests, `next build`, and headless Edge (all 46 seen in the feed with the right picture; Planner cards; no console errors).
-- Opening video (branch `feat/realistic-ulam`, ADR 0007): `FeedVideo.tsx` is the first feed card. Uses the real reel, 3.0 MB at 720x1280; its address carries a version, because browsers keep `/reel` for a week. Verified: a 23-point headless Edge run (autoplay, tap for sound, pause off-screen, reduced motion, taste profile untouched by the video).
+- Opening video (branch `feat/realistic-ulam`, ADR 0007): `FeedVideo.tsx` is the first feed card. Uses the real reel, 3.0 MB at 720x1280; its address carries a version, because browsers keep `/reel` for a week. Its sound is mixed from CC0 recordings with librosa (`uv run scripts/render-dishes/sound.py`, ADR 0009). Verified: a 23-point headless Edge run (autoplay, tap for sound, pause off-screen, reduced motion, taste profile untouched by the video).
 
 - Launch pack (branch `feat/launch-pack`, ADR 0008): builds as plain files; a page per dish at `/ulam/<id>` with link preview and recipe data; Share on feed cards, recipes and Listahan; installable; `/about` with privacy; sitemap and robots. Verified: tsc, lint (now clean), 54 tests, `npm run build`, and headless Edge on the built files (launch, video and Planner checks).
 - Prices (same branch): meat, fish and vegetables follow averages of DA price monitoring from December 2026, approved by the user on 2026-12-26; the rest are labelled "Estimate" (`market` in `src/data/ingredients.ts`). All dish costs are calculated by `dishCost()`, which converts tbsp and cloves; no costs are typed by hand.
@@ -79,6 +79,7 @@ These are settled. Do not reopen them without a good reason. ADRs live in `.obsi
 - Realistic Blender renders replace drawings dish by dish; the drawing stays as the fallback (ADR 0006).
 - The feed opens with a short video that never affects the taste profile (ADR 0007).
 - The site ships as plain files on Cloudflare Workers; no server features (ADR 0008).
+- The reel's soundtrack is mixed from CC0 recordings, not synthesised (ADR 0009).
 - Recipes from other sites (e.g. Knorr) are not copied; dishes are written originally.
 
 ## File Map
