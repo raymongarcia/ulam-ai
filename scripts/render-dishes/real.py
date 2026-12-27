@@ -189,10 +189,10 @@ def _():
 
 @dish("ginataang-kalabasa", back="leaf")
 def _():
-    m = flesh_mat("squash", [(0.62, 0.215, 0.010), (0.80, 0.33, 0.020), (0.88, 0.45, 0.055)], ((0.014, 0.042, 0.008), (0.075, 0.125, 0.026)), 0.6, (0.80, 0.58, 0.28), 0.25); sh = [scan("shrimp", 0.86, i % 2 == 1, gloss=0.4, gain=1.2, gamma=1.0, hue=0.507, tint=(1.0, 0.96, 0.86)) for i in range(5)]
-    p = Pot("slate"); p.fill([(many(17, lambda i: cut(m, (0.25, 0.21, 0.19), 6, i, 0.52), 6), 0.48)], "kalabasa", 0.20).pour(sauce_mat("kal_sauce", (0.74, 0.44, 0.13), (0.86, 0.66, 0.34), 0.09)); p.top(sitaws(8), "r2_kal_sitaw", 0.42)
-    for i, o in enumerate(sh): a = i * 1.26 + 0.5; o.location = (0.52 * math.cos(a), 0.46 * math.sin(a), p.z + 0.11); o.rotation_euler = (0.12, -0.1, a + 1.2)
-    bpy.context.view_layer.update(); p.items += sh; p.solid += sh; malunggay(p, 90)
+    m = flesh_mat("squash", [(0.62, 0.215, 0.010), (0.80, 0.33, 0.020), (0.88, 0.45, 0.055)], ((0.014, 0.042, 0.008), (0.075, 0.125, 0.026)), 0.6, (0.80, 0.58, 0.28), 0.25)
+    p = Pot("slate"); p.fill([(many(17, lambda i: cut(m, (0.25, 0.21, 0.19), 6, i, 0.52), 6), 0.48)], "kalabasa", 0.20)
+    soak(p, ((-0.46, -0.44, 0.5, 0.42, 0.08, -0.08), (0.36, -0.50, 2.5, 0.46, -0.10, 0.08), (0.66, 0.24, 4.4, 0.42, 0.06, 0.10), (0.02, 0.36, 0.9, 0.44, -0.08, -0.06), (-0.66, 0.26, 3.3, 0.48, 0.06, 0.10)), 1.14)
+    p.pour(sauce_mat("kal_sauce", (0.74, 0.44, 0.13), (0.86, 0.66, 0.34), 0.09)); p.top(sitaws(6), "r6_kal_sitaw", 0.5, 0.95); malunggay(p, 90)
 
 @dish("pinakbet", wood=DARK)
 def _():
@@ -234,11 +234,20 @@ def _():
 def _():
     lab = food("labanos", [(0.72, 0.66, 0.50), (0.86, 0.82, 0.70)], 3, 0.25, (9, 0.004), 0.6, (1, 0.9, 0.7), 0.08, 0.5); p = stew("clay", lambda z: [(some(SLICE, 6, 0.95, 2) + some(["chunk0", "chunk3", "chunk4"], 4, 1.1, 4, sat=0.8), 0.56), (some(TOMATO, 4, 0.80, 3) + many(4, lambda i: disc(lab, lab, 0.20, 0.055, i)), 0.5)], broth_mat("sinigang", (0.50, 0.36, 0.17), (0.96, 0.88, 0.66), 0.30), "sinigang", some(SLICE, 6, 0.95, 11) + some(["chunk0", "chunk3"], 2, 1.1, 5, sat=0.8) + some(TOMATO, 2, 0.8, 6) + sitaws(7) + kangkongs(5) + chilies(1, False, 0.8, 0.058), 0.13, soup=True, tgap=0.56)
 
+def soak(p, spots, size, **look):
+    """Shrimp lying in the bowl before anything is poured, so the liquid covers most of each and only a back, a head or a tail shows.
+    spots: x, y, turn, the share that is under the liquid, tilt."""
+    out = []
+    for i, (x, y, turn, under, tx, ty) in enumerate(spots):
+        o = scan("shrimp_curled", size * (1 + 0.07 * math.sin(i * 2.3)), i % 2 == 1, **{**dict(gloss=0.50, gain=1.42, gamma=1.08, sat=1.26, hue=0.520, tint=(1.0, 0.86, 0.60)), **look}); o.rotation_euler = (tx, ty, turn); bpy.context.view_layer.update()
+        o.location = (x, y, p.z - float(np.percentile([(o.matrix_world @ v.co).z for v in o.data.vertices], 100 * under))); out.append(o)
+    bpy.context.view_layer.update(); p.items += out; p.solid += out; return out
+
 @dish("sinigang-na-hipon", wood=DARK, steam=50)
 def _():
-    p = Pot("sage"); p.fill([(some(TOMATO, 5, 0.80, 3), 0.6)], "r2_hipon", 0.12, spread=0.75).pour(broth_mat("hipon", (0.50, 0.29, 0.11), (0.96, 0.85, 0.62), 0.32), True); sh = [scan("shrimp", 0.98, i % 2 == 1, gloss=0.42, gain=1.22, gamma=1.0, hue=0.507, tint=(1.0, 0.96, 0.86)) for i in range(5)]
-    for i, o in enumerate(sh): a, d, z = i * 1.257 + 0.5, 0.56, 0.09; o.location = (d * math.cos(a), d * 0.9 * math.sin(a), p.z + z); o.rotation_euler = (0.15 * math.sin(i * 2), 0.12 * math.cos(i * 3), a + 1.4)
-    bpy.context.view_layer.update(); p.items += sh; p.solid += sh; p.top(sitaws(4) + kangkongs(3) + chilies(1, False, 0.8, 0.058), "r2_hipon_top", 0.55, 0.9)
+    p = Pot("sage"); p.fill([(some(TOMATO, 5, 0.85, 3), 0.6)], "r5_hipon", 0.13, spread=0.75)
+    soak(p, ((-0.50, -0.42, 0.4, 0.46, 0.08, -0.10), (0.28, -0.56, 2.3, 0.52, -0.10, 0.08), (0.74, 0.08, 4.0, 0.48, 0.05, 0.12), (0.30, 0.56, 5.3, 0.55, -0.08, -0.08), (-0.42, 0.44, 1.3, 0.50, 0.10, 0.05), (0.08, 0.02, 0.2, 0.44, -0.06, 0.10)), 1.24)
+    p.pour(broth_mat("hipon", (0.92, 0.54, 0.25), (1.0, 0.88, 0.66), 0.32, (1.0, 0.56, 0.16)), True); p.top(sitaws(5) + kangkongs(3) + onions(4) + chilies(1, False, 0.8, 0.058), "r6_hipon_top", 0.62, 0.95)
 
 @dish("lomi", steam=46)
 def _():

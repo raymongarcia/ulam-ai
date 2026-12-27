@@ -218,6 +218,15 @@ def cap(ob):
     bm.normal_update(); bm.to_mesh(ob.data); bm.free(); return n
 
 
+def curl(ob, spine, turn):
+    """Bend a piece along its spine into the C a shrimp makes when it cooks: the head stays straighter, the tail curls."""
+    P = np.array(spine, float); t = np.r_[0, np.cumsum(np.hypot(*np.diff(P, axis=0).T))]; u = np.linspace(0, t[-1], 400); S = np.c_[np.interp(u, t, P[:, 0]), np.interp(u, t, P[:, 1])]
+    for _ in range(60): S[1:-1] = (S[:-2] + 2 * S[1:-1] + S[2:]) / 4
+    T = np.gradient(S, axis=0); T /= np.linalg.norm(T, axis=1, keepdims=True); N = np.c_[-T[:, 1], T[:, 0]]; V = grab(ob); D = ((V[:, None, :2] - S[None, ::4]) ** 2).sum(2); i = D.argmin(1) * 4; off = ((V[:, :2] - S[i]) * N[i]).sum(1); along = ((V[:, :2] - S[i]) * T[i]).sum(1)
+    k = np.clip(0.35 + 1.3 * (u / u[-1]), 0, 1.35); k *= turn / k.sum(); a = -np.cumsum(k); d = np.c_[np.cos(a), np.sin(a)] * (u[1] - u[0]); C = np.cumsum(d, 0); M = np.c_[-np.sin(a), np.cos(a)]; W = np.c_[np.cos(a), np.sin(a)]
+    V[:, :2] = C[i] + M[i] * off[:, None] + W[i] * along[:, None]; ob.data.vertices.foreach_set("co", V.astype("f").ravel()); ob.data.update()
+
+
 def close(ob, drop, tuck):
     """Skirt: the rim continues down and a little inwards, so no hollow shell shows."""
     import bmesh
@@ -247,6 +256,7 @@ if __name__ == "__main__":
                 ob = bpy.data.objects.new(n, me); s.collection.objects.link(ob); bpy.data.objects.remove(src); bpy.context.view_layer.objects.active = ob; ob.select_set(True)
                 if len(me.polygons) > sp.get("faces", 14000): m = ob.modifiers.new("d", "DECIMATE"); m.ratio = sp.get("faces", 14000) / len(me.polygons); bpy.ops.object.modifier_apply(modifier="d")
                 if "roll" in sp: straighten(ob, sp["roll"])
+                if "curl" in sp: curl(ob, *sp["curl"])
                 if sp.get("settle"): settle(ob)
                 if sp.get("dome"): dome(ob, sp["dome"])
                 ob.data.shade_smooth(); co = np.array([v.co for v in ob.data.vertices]); lo, hi = co.min(0), co.max(0)
