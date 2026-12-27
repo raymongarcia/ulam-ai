@@ -143,7 +143,7 @@ class Mat:
         return self.n("BsdfPrincipled", {names[a]: v for a, v in k.items()})
 
 
-def tex_material(name, base, scale=1.0, rot=0.0, tint=(1, 1, 1), rough_mul=1.0, bump=0.02, coat=0.0, bright=1.0):
+def tex_material(name, base, scale=1.0, rot=0.0, tint=(1, 1, 1), rough_mul=1.0, bump=0.02, coat=0.0, bright=1.0, matte=0.0):
     """Image-textured surface from the CC0 maps, box-free planar mapping in object XY."""
     M = Mat(name)
     vec = M.n("Mapping", {"Vector": M.obj(), "Scale": (scale,) * 3, "Rotation": (0, 0, rot)})
@@ -154,6 +154,7 @@ def tex_material(name, base, scale=1.0, rot=0.0, tint=(1, 1, 1), rough_mul=1.0, 
         return i
     col = M.mix(1.0, img("Diffuse", False), tuple(c * bright for c in tint), "MULTIPLY")
     rough = M.math("MULTIPLY", img("Rough"), rough_mul, True)
+    if matte: rough = M.math("MAXIMUM", rough, matte)  # polished grain glitters where it faces a lamp
     nor = M.n("NormalMap", {"Color": img("nor_gl"), "Strength": 1.0})
     b = M.bump(img("Displacement"), bump, 0.6, nor)
     return M.out(M.principled(base=col, rough=rough, normal=b, coat=coat, coat_rough=0.25))

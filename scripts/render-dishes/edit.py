@@ -32,7 +32,7 @@ def faststart(path):
 
 def images(folder, start, ch):
     fs = sorted(f for f in os.listdir(folder) if f.endswith(".png")); assert len(fs) == 60, (folder, len(fs))
-    i = st.new_image(os.path.basename(folder), os.path.join(folder, fs[0]), ch, start, fit_method="FIT")
+    i = st.new_image(os.path.basename(folder), os.path.join(folder, fs[0]), ch, start, fit_method="FILL")  # FIT leaves a dark sliver at the sides
     for f in fs[1:]: i.elements.append(f)
     i.frame_final_duration = 60; i.transform.filter = "CUBIC_MITCHELL"
     return i
