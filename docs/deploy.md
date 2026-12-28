@@ -25,6 +25,8 @@ After the one-time setup, every merge to `master` goes live by itself.
    | Deploy command | `npx wrangler deploy` |
    | Anything else | leave as it is |
 
+   The deploy command uses the `wrangler` version set in `package.json`. To update it, change it there.
+
 7. When it finishes, open the address it shows, ending in `.workers.dev`, and try it on a phone.
 
 **`ulam-ai` is not in the list?** Open <https://github.com/settings/installations>, select **Configure** next to
