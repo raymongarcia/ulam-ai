@@ -27,8 +27,12 @@ const readAll = async (): Promise<CatalogueRows> => {
 
 beforeAll(async () => {
   db = new PGlite();
-  // Supabase creates these roles; plain Postgres does not have them.
-  await db.exec("create role anon; create role authenticated;");
+  // Supabase creates these roles; plain Postgres does not have them. Many Supabase projects also let them
+  // write to every new table, so the same is done here: only row level security is left to stop a write.
+  await db.exec(`
+    create role anon; create role authenticated;
+    alter default privileges in schema public grant all on tables to anon, authenticated;
+  `);
   for (const file of readdirSync(migrationsDir).sort()) {
     await db.exec(readFileSync(`${migrationsDir}/${file}`, "utf8"));
   }
@@ -62,15 +66,24 @@ describe("database", () => {
     await db.exec("delete from public.prices where market = 'Test'");
   });
 
-  it("lets the public anon role read but not write", async () => {
-    await db.exec("set role anon");
+  it("has row level security on every table", async () => {
+    const { rows } = await db.query(
+      "select relname from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r' and not relrowsecurity",
+    );
+    expect(rows).toEqual([]);
+  });
+
+  it.each(["anon", "authenticated"])("lets the public %s role read but not write", async (role) => {
+    await db.exec(`set role ${role}`);
     try {
       const { rows } = await db.query<{ count: number }>("select count(*)::int as count from public.dishes");
       expect(rows[0].count).toBe(builtInCatalogue.dishes.length);
       await expect(
         db.exec("insert into public.dishes (id, name, meal, servings, prep_minutes, cook_minutes, difficulty) values ('x', 'X', 'Lunch', 1, 0, 0, 'Easy')"),
-      ).rejects.toThrow();
-      await expect(db.exec("delete from public.prices")).rejects.toThrow();
+      ).rejects.toThrow(/row-level security/);
+      // Changes and deletions are not refused: they find no rows they may touch.
+      expect((await db.query("update public.dishes set name = 'X'")).affectedRows).toBe(0);
+      expect((await db.query("delete from public.prices")).affectedRows).toBe(0);
     } finally {
       await db.exec("reset role");
     }
