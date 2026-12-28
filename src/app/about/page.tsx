@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { isDatabaseConfigured } from "@/lib/db/supabase";
 import { CONTACT } from "@/lib/site";
 import credits from "@/data/picture-credits.json";
 
@@ -26,6 +27,12 @@ export default function AboutPage() {
           We count visits with Cloudflare Web Analytics: which pages are opened, from which country and kind of device,
           and which site the visitor came from.
         </p>
+        {isDatabaseConfigured && (
+          <p>
+            Dishes and prices load from our database, which Supabase hosts. Like any web host, it sees your internet
+            address when the app opens. We do not send it your hearts, saved dishes or shopping list.
+          </p>
+        )}
       </section>
 
       <section>
