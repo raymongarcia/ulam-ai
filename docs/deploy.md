@@ -57,6 +57,11 @@ Link previews and the sitemap need the full address, which you only know after t
   automatically. If nothing shows after a day, add the site by hand, copy the token from its snippet, and set it as
   the build variable `NEXT_PUBLIC_CF_ANALYTICS_TOKEN`. Use one way or the other, or visits count twice.
 
+## Pull requests
+
+Cloudflare also builds every other branch, with `npx wrangler preview`, and posts the result on the pull request.
+That command needs the `previews` block in `wrangler.jsonc`, even though it is empty. Only `master` changes the live site.
+
 ## If something goes wrong
 
 - **A bad version went live:** in the Worker, open **Deployments** and roll back to the previous one.
