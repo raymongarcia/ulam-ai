@@ -25,6 +25,8 @@ After the one-time setup, every merge to `master` goes live by itself.
    | Deploy command | `npx wrangler deploy` |
    | Anything else | leave as it is |
 
+   The deploy command uses the `wrangler` version set in `package.json`. To update it, change it there.
+
 7. When it finishes, open the address it shows, ending in `.workers.dev`, and try it on a phone.
 
 **`ulam-ai` is not in the list?** Open <https://github.com/settings/installations>, select **Configure** next to
@@ -54,6 +56,11 @@ Link previews and the sitemap need the full address, which you only know after t
 - **Visitor counts:** in Cloudflare, open **Web Analytics**. A domain that runs through Cloudflare is usually counted
   automatically. If nothing shows after a day, add the site by hand, copy the token from its snippet, and set it as
   the build variable `NEXT_PUBLIC_CF_ANALYTICS_TOKEN`. Use one way or the other, or visits count twice.
+
+## Pull requests
+
+Cloudflare also builds every other branch, with `npx wrangler preview`, and posts the result on the pull request.
+That command needs the `previews` block in `wrangler.jsonc`, even though it is empty. Only `master` changes the live site.
 
 ## If something goes wrong
 

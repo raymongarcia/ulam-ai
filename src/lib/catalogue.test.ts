@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { builtInCatalogue } from "@/data/catalogue";
-import { dishCost, itemCost, KITCHEN_UNITS } from "./catalogue";
+import { dishCost, findDish, itemCost, KITCHEN_UNITS } from "./catalogue";
 import { buildShoppingList, singular } from "./shopping";
 
 const { dishes, dishById, ingredients, ingredientById } = builtInCatalogue;
@@ -27,6 +27,16 @@ describe("dish costs", () => {
     const over = dishes.filter((dish) => dish.estimatedTotalCost > buildShoppingList([dish], ingredientById).reduce((sum, item) => sum + item.cost, 0) + 1);
     expect(over.map(({ id }) => id)).toEqual([]);
     expect(dishById["chicken-adobo"].estimatedTotalCost).toBeLessThan(ingredientById.chicken.estimatedPrice + 40);
+  });
+});
+
+describe("finding a dish from a link", () => {
+  it("finds a dish by its id", () => {
+    expect(findDish(dishById, "kare-kare")).toBe(dishById["kare-kare"]);
+  });
+
+  it.each([null, "", "no-such-dish", "constructor", "toString", "__proto__"])("finds nothing for %j", (id) => {
+    expect(findDish(dishById, id)).toBeNull();
   });
 });
 

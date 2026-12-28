@@ -27,6 +27,13 @@ export const itemCost = (item: RecipeIngredient, ingredientById: Record<string, 
 export const dishCost = (ingredients: RecipeIngredient[], ingredientById: Record<string, Ingredient>): number =>
   Math.round(ingredients.reduce((total, item) => total + itemCost(item, ingredientById), 0));
 
+/**
+ * The dish with this id, or null. The id can come from a link, so a name every
+ * object has, such as "constructor", must not count as a dish.
+ */
+export const findDish = (dishById: Record<string, Recipe>, id: string | null): Recipe | null =>
+  id !== null && Object.hasOwn(dishById, id) ? dishById[id] : null;
+
 export function buildCatalogue(
   ingredients: Ingredient[],
   pickerIds: Set<string>,

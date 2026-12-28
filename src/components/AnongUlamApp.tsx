@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Bookmark, Flame, ListChecks, SlidersHorizontal } from "lucide-react";
+import { findDish } from "@/lib/catalogue";
 import { applySignal, dishTags } from "@/lib/ranking";
 import type { Signal, TasteProfile } from "@/lib/types";
 import { usePersistentState } from "@/lib/usePersistentState";
@@ -153,7 +154,7 @@ function AppShell() {
         {toast && <span key={toast.id}>{toast.message}</span>}
       </p>
 
-      <RecipeDialog dish={recipeId ? (dishById[recipeId] ?? null) : null} onClose={() => setRecipeId(null)} />
+      <RecipeDialog dish={findDish(dishById, recipeId)} onClose={() => setRecipeId(null)} />
     </div>
   );
 }

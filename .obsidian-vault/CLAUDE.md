@@ -20,7 +20,7 @@
 
 Update this section every time you return after a break. Thirty seconds here saves five minutes of re-orientation.
 
-Last updated: 2026-12-27 (dish pictures and video rebuilt from 3D scans of real food)
+Last updated: 2026-12-28 (security audit fixes, pull request previews)
 
 ### Built
 
@@ -51,8 +51,14 @@ Last updated: 2026-12-27 (dish pictures and video rebuilt from 3D scans of real 
 - Launch pack (branch `feat/launch-pack`, ADR 0008): builds as plain files; a page per dish at `/ulam/<id>` with link preview and recipe data; Share on feed cards, recipes and Listahan; installable; `/about` with privacy; sitemap and robots. Verified: tsc, lint (now clean), 54 tests, `npm run build`, and headless Edge on the built files (launch, video and Planner checks).
 - Prices (same branch): meat, fish and vegetables follow averages of DA price monitoring from December 2026, approved by the user on 2026-12-26; the rest are labelled "Estimate" (`market` in `src/data/ingredients.ts`). All dish costs are calculated by `dishCost()`, which converts tbsp and cloves; no costs are typed by hand.
 
+- Security audit fixes (branch `fix/security-audit`): dish links are looked up with `findDish()`, which ignores names that are not dishes; security headers in `public/_headers`; `wrangler` pinned in `package.json`; flagged dev packages updated (`npm audit`: 0); the database tests now fail if row level security is missing; About mentions Supabase once a database is connected. Verified: tsc, lint, 65 tests, `npm run build`, headless Edge on the built files, and the headers through `wrangler dev`.
+- Repo settings (2026-12-28): `master` only takes pull requests, for admins too, with no force pushes; Dependabot alerts are on. Obsidian Git's automatic commit-and-push is off here (`autoSaveInterval: 0`): the repo is public and `master` deploys, so keep it off.
+
+- Pull request previews (same branch): Cloudflare runs `wrangler preview` on every branch but `master`, and it needs the empty `previews` block in `wrangler.jsonc`. Without it every branch build failed. Previews answer a wrong address with a bare "Not found"; the live site shows the real 404 page. Verified: Cloudflare's own build of the branch passes, and headless Edge on the preview.
+
 ### In progress
 
+- **PR #13** (`fix/security-audit`) is open with its check passing, waiting for the user to merge it. Merging deploys.
 - **Live since 2026-12-26** on Cloudflare Workers; every merge to `master` deploys. Still to do: set `NEXT_PUBLIC_SITE_URL` (link previews need it), add the Facebook page as `CONTACT` in `src/lib/site.ts`, and try the video on an iPhone. Steps in `docs/deploy.md`.
 
 - **Waiting on the user:** create the Supabase project, run the migration and seed, add `.env.local` (`docs/database.md`). Not yet tried against a real Supabase project.

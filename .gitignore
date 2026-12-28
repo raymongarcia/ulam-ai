@@ -51,3 +51,6 @@ graphify-out/
 # made by scripts/make-pictures.mjs
 /public/pictures/
 /public/share/
+
+# wrangler (Cloudflare): local working files
+/.wrangler/
